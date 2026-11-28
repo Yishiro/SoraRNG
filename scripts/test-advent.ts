@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { applyTestMigrations } from './lib/test-migrations';
-import { adventStatus } from '../src/game/advent';
+import { advent, adventStatus, grandGift } from '../src/game/advent';
 import type { Player } from '../src/game/core';
 
 const schema = `sora_advent_${randomUUID().replaceAll('-', '')}`;
@@ -35,41 +35,49 @@ try {
   };
   const before = await wallet(player);
   await assert.rejects(
-    mutate(player, randomUUID(), 'advent', { day: 1 }),
+    mutate(player, randomUUID(), 'advent', { gift: 1 }),
     /indisponible/,
   );
   assert.deepEqual(await wallet(player), before);
   assert.equal((await snapshot(staff)).staffRole, 'admin');
   const status = adventStatus({ claimed: [] }, Date.now());
-  const open = status.days.find((d) => d.claimable);
-  const locked = status.days.find((d) => !d.claimable);
-  if (locked) {
+  if (!status.grand.claimable) {
+    // Avant le 24 (ou hors décembre) : le grand cadeau reste fermé.
     const staffBefore = await wallet(staff);
     await assert.rejects(
-      mutate(staff, randomUUID(), 'advent', { day: locked.day }),
-      /pas encore|déjà/,
+      mutate(staff, randomUUID(), 'advent', { gift: grandGift }),
+      /24 décembre|terminés/,
     );
     assert.deepEqual(await wallet(staff), staffBefore);
   }
-  if (open) {
+  if (status.available === 0) {
+    const staffBefore = await wallet(staff);
+    await assert.rejects(
+      mutate(staff, randomUUID(), 'advent', { gift: 1 }),
+      /1er décembre|terminés/,
+    );
+    assert.deepEqual(await wallet(staff), staffBefore);
+  } else {
+    // En décembre : deux cadeaux demandés en même temps alors qu'un seul
+    // est dû (le 1er) ; les clés rejouées ne créditent pas deux fois.
     const key = randomUUID();
     const staffBefore = await wallet(staff);
-    await mutate(staff, key, 'advent', { day: open.day });
-    await mutate(staff, key, 'advent', { day: open.day });
+    await mutate(staff, key, 'advent', { gift: 3 });
+    await mutate(staff, key, 'advent', { gift: 3 });
     const after = await wallet(staff);
-    assert.equal(after[0], staffBefore[0] + open.reward.munny);
+    assert.equal(after[0], staffBefore[0] + advent.rewards[2].munny);
     assert.equal(
       after[3],
       staffBefore[3] + 1,
-      'rejouer la clé ne crédite pas deux fois',
+      'clé rejouée sans second crédit',
     );
     await assert.rejects(
-      mutate(staff, randomUUID(), 'advent', { day: open.day }),
-      /déjà ouverte/,
+      mutate(staff, randomUUID(), 'advent', { gift: 3 }),
+      /déjà ouvert/,
     );
   }
   console.log(
-    'PASS: calendrier de l’Avent réservé à l’équipe, case future refusée sans crédit, case ouverte une seule fois.',
+    'PASS: cadeaux de Noël réservés à l’équipe, grand cadeau fermé avant le 24, aucun crédit sans droit, clé rejouée sans second crédit.',
   );
 } finally {
   await pool.end();

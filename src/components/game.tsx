@@ -109,7 +109,7 @@ const pageDescriptions: Record<string, string> = {
     'Vendez vos cartes et enchérissez sur celles des autres collectionneurs.',
   missions: 'Consultez vos objectifs et récupérez les récompenses disponibles.',
   shop: 'Échangez vos Munny contre des tickets et des fragments.',
-  advent: 'Une case à ouvrir chaque jour du 1er au 24 décembre.',
+  advent: 'Un cadeau à choisir chaque jour, et le grand cadeau le 24 décembre.',
   arena:
     'Composez votre équipe et affrontez les défenses des autres joueurs de votre ligue.',
   leaderboards: 'La saison du mois, son podium et les meilleures collections.',
@@ -1184,7 +1184,7 @@ export default function Game({ section }: { section: string }) {
                 player={player}
                 now={now}
                 busy={busy}
-                onOpen={(day) => act('advent', { day })}
+                onOpen={(gift) => act('advent', { gift })}
               />
             ) : (
               <p>Cette page n’est pas encore disponible.</p>

@@ -2,11 +2,14 @@ import { test, expect, type Page } from '@playwright/test';
 import { initialPlayer, type Player } from '../../src/game/core';
 
 async function mock(page: Page, staffRole: 'admin' | 'player') {
-  const player: Player = { ...initialPlayer(), claimed: ['advent:2026:1'] };
+  const player: Player = { ...initialPlayer(), claimed: ['advent:2026:7'] };
   const posts: { kind: string; payload: Record<string, unknown> }[] = [];
   await page.route('**/api/game', (route) => {
     if (route.request().method() === 'POST') {
-      posts.push(route.request().postDataJSON());
+      const body = route.request().postDataJSON();
+      posts.push(body);
+      // Le serveur confirme : le cadeau passe dans la liste des ouverts.
+      player.claimed = [...player.claimed, `advent:2026:${body.payload.gift}`];
       return route.fulfill({ json: { success: true } });
     }
     return route.fulfill({
@@ -34,7 +37,7 @@ async function mock(page: Page, staffRole: 'admin' | 'player') {
 }
 
 for (const width of [1280, 375]) {
-  test(`calendrier de l’Avent visible par l’équipe (${width})`, async ({
+  test(`cadeaux de Noël : choix du cadeau et révélation (${width})`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -42,27 +45,34 @@ for (const width of [1280, 375]) {
     const posts = await mock(page, 'admin');
     await page.goto('/advent');
     await expect(
-      page.getByRole('heading', { name: /Calendrier de l’Avent/ }).first(),
+      page.getByRole('heading', { name: 'Cadeaux de Noël' }),
     ).toBeVisible();
     await expect(page.getByText(/Aperçu réservé à l’équipe/)).toBeVisible();
+    await expect(page.getByText(/2 cadeaux à ouvrir/)).toBeVisible();
     await expect(
-      page.getByRole('button', { name: /Case 1 ouverte/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: /Case 4, disponible le 4 décembre/ }),
+      page.getByRole('button', { name: /Cadeau 7 ouvert/ }),
     ).toBeDisabled();
-    await page.getByRole('button', { name: 'Ouvrir la case 3' }).click();
-    await expect
-      .poll(() => posts.find((p) => p.kind === 'advent')?.payload)
-      .toEqual({ day: 3 });
+    await expect(
+      page.getByRole('button', { name: /Grand cadeau, s’ouvre le 24/ }),
+    ).toBeDisabled();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(overflow).toBe(false);
+    await page.getByRole('button', { name: 'Ouvrir le cadeau 15' }).click();
+    await expect
+      .poll(() => posts.find((p) => p.kind === 'advent')?.payload)
+      .toEqual({ gift: 15 });
+    const dialog = page.getByRole('dialog', { name: 'Surprise !' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(/Munny/)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Merci !' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText(/1 cadeau à ouvrir/)).toBeVisible();
   });
 }
 
-test('calendrier de l’Avent caché aux joueurs', async ({ page }) => {
+test('cadeaux de Noël cachés aux joueurs', async ({ page }) => {
   await mock(page, 'player');
   await page.goto('/advent');
   await expect(
@@ -72,6 +82,6 @@ test('calendrier de l’Avent caché aux joueurs', async ({ page }) => {
     page.getByRole('link', { name: /Calendrier de l’Avent/ }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole('button', { name: /Ouvrir la case/ }),
+    page.getByRole('button', { name: /Ouvrir le cadeau/ }),
   ).toHaveCount(0);
 });

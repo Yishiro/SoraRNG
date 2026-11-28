@@ -5,58 +5,74 @@ import {
   advent,
   adventStatus,
   adventTotal,
-  openAdventDay,
+  grandGift,
+  openAdventGift,
 } from '../../src/game/advent';
 
 const at = (iso: string) => Date.parse(iso);
 
-describe('calendrier de l’Avent', () => {
-  it('reste réservé à l’équipe et compte 24 cases', () => {
+describe('cadeaux de Noël', () => {
+  it('reste réservé à l’équipe : 23 cadeaux et un grand cadeau, le plus gros', () => {
     expect(advent.public).toBe(false);
     expect(advent.rewards).toHaveLength(24);
     expect(adventTotal.munny).toBeGreaterThan(0);
+    const grand = advent.rewards[grandGift - 1];
+    for (const r of advent.rewards.slice(0, 23)) {
+      expect(grand.munny).toBeGreaterThan(r.munny);
+      expect(grand.tickets).toBeGreaterThanOrEqual(r.tickets);
+      expect(grand.fragments).toBeGreaterThanOrEqual(r.fragments);
+    }
   });
 
   it('n’ouvre rien avant le 1er décembre, heure de Paris', () => {
     const p = initialPlayer();
-    // 30 novembre 23 h 30 à Paris : encore novembre.
     const before = at('2026-11-30T22:30:00Z');
-    expect(adventStatus(p, before).reached).toBe(0);
-    expect(() => openAdventDay(p, 1, before)).toThrow(/pas encore/);
-    // 1er décembre 0 h 30 à Paris.
-    const result = openAdventDay(p, 1, at('2026-11-30T23:30:00Z'));
-    expect(result).toMatchObject({ day: 1, ...advent.rewards[0] });
+    expect(adventStatus(p, before).available).toBe(0);
+    expect(() => openAdventGift(p, 5, before)).toThrow(/1er décembre/);
+    const result = openAdventGift(p, 17, at('2026-11-30T23:30:00Z'));
+    expect(result).toMatchObject({ gift: 17, ...advent.rewards[16] });
   });
 
-  it('crédite chaque case une seule fois et refuse les cases futures', () => {
+  it('un cadeau au choix par jour, jours manqués rattrapables', () => {
     const p = initialPlayer();
-    const start = {
-      munny: p.munny,
-      tickets: p.tickets,
-      fragments: p.fragments,
-    };
-    const day6 = at('2026-12-06T10:00:00+01:00');
-    expect(() => openAdventDay(p, 7, day6)).toThrow(/pas encore/);
-    openAdventDay(p, 6, day6);
-    expect(p.tickets).toBe(start.tickets + advent.rewards[5].tickets);
-    expect(() => openAdventDay(p, 6, day6)).toThrow(/déjà ouverte/);
-    // Les cases manquées restent ouvrables.
-    openAdventDay(p, 2, day6);
-    expect(p.fragments).toBe(start.fragments + advent.rewards[1].fragments);
-    expect(adventStatus(p, day6).days.filter((d) => d.claimable)).toHaveLength(
-      4,
-    );
-    expect(() => openAdventDay(p, 0, day6)).toThrow(/invalide/);
-    expect(() => openAdventDay(p, '3', day6)).toThrow(/invalide/);
+    const start = p.munny;
+    const day1 = at('2026-12-01T10:00:00+01:00');
+    openAdventGift(p, 23, day1);
+    expect(p.munny).toBe(start + advent.rewards[22].munny);
+    expect(() => openAdventGift(p, 4, day1)).toThrow(/revenez demain/);
+    expect(() => openAdventGift(p, 23, day1)).toThrow(/déjà ouvert/);
+    // Le 5 : quatre jours de plus, quatre cadeaux à choisir.
+    const day5 = at('2026-12-05T10:00:00+01:00');
+    expect(adventStatus(p, day5).available).toBe(4);
+    for (const g of [2, 9, 14, 20]) openAdventGift(p, g, day5);
+    expect(adventStatus(p, day5).available).toBe(0);
+    expect(() => openAdventGift(p, 0, day5)).toThrow(/invalide/);
+    expect(() => openAdventGift(p, '3', day5)).toThrow(/invalide/);
   });
 
-  it('garde les cases jusqu’au 31 décembre puis ferme', () => {
+  it('le grand cadeau est à part et attend le 24', () => {
     const p = initialPlayer();
-    expect(
-      adventStatus(p, at('2026-12-31T20:00:00+01:00')).days[23].claimable,
-    ).toBe(true);
+    const day23 = at('2026-12-23T22:00:00+01:00');
+    expect(adventStatus(p, day23).available).toBe(23);
+    expect(() => openAdventGift(p, grandGift, day23)).toThrow(/24 décembre/);
+    const day24 = at('2026-12-24T08:00:00+01:00');
+    expect(adventStatus(p, day24).available).toBe(23);
+    const before = p.tickets;
+    openAdventGift(p, grandGift, day24);
+    expect(p.tickets).toBe(before + advent.rewards[23].tickets);
+    expect(adventStatus(p, day24).grand.opened).toBe(true);
+  });
+
+  it('se rattrape jusqu’au 31 décembre puis ferme', () => {
+    const p = initialPlayer();
+    const last = adventStatus(p, at('2026-12-31T20:00:00+01:00'));
+    expect(last.available).toBe(23);
+    expect(last.grand.claimable).toBe(true);
     const closed = adventStatus(p, at('2027-01-01T10:00:00+01:00'));
-    expect(closed.closed).toBe(true);
-    expect(closed.days.some((d) => d.claimable)).toBe(false);
+    expect(closed.available).toBe(0);
+    expect(closed.grand.claimable).toBe(false);
+    expect(() => openAdventGift(p, 1, at('2027-01-01T10:00:00+01:00'))).toThrow(
+      /terminés/,
+    );
   });
 });

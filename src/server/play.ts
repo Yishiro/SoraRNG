@@ -22,7 +22,7 @@ import {
   themedStatus,
 } from '../game/themed-boosters';
 import { claimStreak } from '../game/streak';
-import { advent, openAdventDay } from '../game/advent';
+import { advent, openAdventGift } from '../game/advent';
 import { codexClaimKey, codexRewardStatus } from '../game/codex-rewards';
 import {
   communityAction,
@@ -320,7 +320,7 @@ export async function mutate(
       // Réservé à l'équipe tant que le calendrier n'est pas public.
       if (!advent.public && staffRole(id) === 'player')
         throw new Error('Calendrier de l’Avent indisponible.');
-      result = { success: true, ...openAdventDay(p, payload.day, now) };
+      result = { success: true, ...openAdventGift(p, payload.gift, now) };
     } else if (kind === 'codex-reward') {
       const milestone = codexRewardStatus(p).find(
         (m) => m.id === payload.milestone,
