@@ -69,6 +69,7 @@ const actionSchema = z.object({
     'fuse',
     'allocate',
     'streak',
+    'advent',
     'codex-reward',
     'announce',
     'announce-remove',

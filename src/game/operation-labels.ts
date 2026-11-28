@@ -32,6 +32,10 @@ const labels: Record<string, string> = {
   'auction.settle': 'Fin d’enchère',
   'auction.create': 'Mise en vente',
   'challenge.answer': 'Défi remporté',
+  streak: 'Série de connexion',
+  'codex-reward': 'Palier du Codex',
+  advent: 'Calendrier de l’Avent',
+  'arena.reward': 'Récompense d’arène',
 };
 
 export function operationLabel(kind: string) {

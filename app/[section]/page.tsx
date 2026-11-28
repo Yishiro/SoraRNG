@@ -16,6 +16,7 @@ const sections = [
   'worlds',
   'events',
   'arena',
+  'advent',
   'leaderboards',
   'admin',
 ];

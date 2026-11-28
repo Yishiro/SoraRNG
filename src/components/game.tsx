@@ -27,6 +27,7 @@ import {
   Search,
   RotateCcw,
   Swords,
+  Gift,
 } from 'lucide-react';
 import type { Card, Copy, Player } from '../game/core';
 import {
@@ -67,6 +68,8 @@ import ThemedBoosters from './themed-boosters';
 import RecycleWorkshop from './recycle-workshop';
 import Leaderboards from './leaderboards';
 import Arena from './arena';
+import AdventCalendar from './advent-calendar';
+import { advent } from '../game/advent';
 import Events from './events';
 import ActivityFeed from './activity-feed';
 import Quests from './quests';
@@ -106,6 +109,7 @@ const pageDescriptions: Record<string, string> = {
     'Vendez vos cartes et enchérissez sur celles des autres collectionneurs.',
   missions: 'Consultez vos objectifs et récupérez les récompenses disponibles.',
   shop: 'Échangez vos Munny contre des tickets et des fragments.',
+  advent: 'Une case à ouvrir chaque jour du 1er au 24 décembre.',
   arena:
     'Composez votre équipe et affrontez les défenses des autres joueurs de votre ligue.',
   leaderboards: 'La saison du mois, son podium et les meilleures collections.',
@@ -446,6 +450,9 @@ export default function Game({ section }: { section: string }) {
     player?.discoveries ?? player?.copies.map((c) => c.cardId),
   ).size;
   const active = nav.find((n) => n[0] === section);
+  const sectionTitle =
+    active?.[1] ??
+    (section === 'advent' ? 'Calendrier de l’Avent' : 'Administration');
   const eligibleCopies = collectionCopies(player?.copies ?? [], {
     holo,
     favorites,
@@ -567,6 +574,17 @@ export default function Game({ section }: { section: string }) {
               {label}
             </Link>
           ))}
+          {(advent.public ||
+            (data?.staffRole && data.staffRole !== 'player')) && (
+            <Link
+              onClick={() => setMobile(false)}
+              className={section === 'advent' ? 'active' : ''}
+              href="/advent"
+              aria-current={section === 'advent' ? 'page' : undefined}
+            >
+              <Gift size={19} aria-hidden="true" /> Calendrier de l’Avent
+            </Link>
+          )}
           {data?.staffRole && data.staffRole !== 'player' && (
             <Link
               onClick={() => setMobile(false)}
@@ -610,7 +628,7 @@ export default function Game({ section }: { section: string }) {
             </button>
             <span className="crumb-root">SoraRNG</span>
             <ChevronRight size={14} className="crumb-root" />
-            <strong>{active?.[1] ?? 'Administration'}</strong>
+            <strong>{sectionTitle}</strong>
           </div>
           <div className="header-right">
             {data && <NotificationInbox key={data.id} cards={data.cards} />}
@@ -647,7 +665,7 @@ export default function Game({ section }: { section: string }) {
                 <h1>
                   {section === 'dashboard'
                     ? 'Collection Kingdom Hearts'
-                    : (active?.[1] ?? 'Administration')}
+                    : sectionTitle}
                 </h1>
                 <p>
                   {section === 'dashboard'
@@ -1156,6 +1174,20 @@ export default function Game({ section }: { section: string }) {
                   Se connecter avec Discord
                 </button>
               </section>
+            ))}
+          {section === 'advent' &&
+            (player &&
+            data &&
+            (advent.public ||
+              (data.staffRole && data.staffRole !== 'player')) ? (
+              <AdventCalendar
+                player={player}
+                now={now}
+                busy={busy}
+                onOpen={(day) => act('advent', { day })}
+              />
+            ) : (
+              <p>Cette page n’est pas encore disponible.</p>
             ))}
           {section === 'arena' &&
             (player && data ? (

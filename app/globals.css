@@ -8533,3 +8533,117 @@ a.workshop-chip {
     transition: none;
   }
 }
+
+/* Calendrier de l'Avent. */
+.advent-staff-note {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px dashed #ffffff2e;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.advent-hero h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.advent-hero small {
+  color: var(--muted);
+}
+.advent-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.advent-door button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 8px;
+  border: 1px solid #ffffff1a;
+  border-radius: 12px;
+  background: #ffffff06;
+  color: var(--text);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+.advent-door.grand {
+  grid-column: span 2;
+}
+.advent-door.grand button {
+  aspect-ratio: 2 / 1;
+}
+.advent-number {
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.advent-reward {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  margin-top: 14px;
+}
+.advent-reward small {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+.advent-door.locked button {
+  opacity: 0.45;
+}
+.advent-door.ready button {
+  border-color: var(--gold);
+  background: #ffffff10;
+}
+.advent-door.ready button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.advent-door.today button {
+  outline: 2px solid #ffffff40;
+  outline-offset: 2px;
+}
+.advent-door.opened button {
+  background: #8fd19e12;
+  border-color: #8fd19e55;
+}
+.advent-door.just .advent-reward {
+  animation: advent-pop 0.35s ease-out;
+}
+@keyframes advent-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@media (max-width: 640px) {
+  .advent-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .advent-number {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .advent-door button,
+  .advent-door.just .advent-reward {
+    transition: none;
+    animation: none;
+  }
+}
