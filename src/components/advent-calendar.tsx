@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { EyeOff, Gem, Lock, Snowflake, Ticket } from 'lucide-react';
+import { Check, EyeOff, Gem, Lock, Snowflake, Ticket } from 'lucide-react';
 import type { Player } from '../game/core';
 import {
   advent,
@@ -10,7 +10,6 @@ import {
   grandGift,
   type AdventReward,
 } from '../game/advent';
-import AdventScene from './advent-scene';
 
 // Position des 23 cadeaux dans la pièce (x %, bas y %, taille).
 const spots: [number, number, number][] = [
@@ -47,7 +46,7 @@ const wraps = [
   ['#1f6a6a', '#f2d48a'],
   ['#b8862b', '#7a1f2c'],
 ];
-const patterns = ['stripes', 'dots', 'harlequin', 'stars', 'plain'];
+const patterns = ['striped', 'plain', 'plain', 'stars'];
 const shapes = ['cube', 'tall', 'wide'];
 
 function giftLook(n: number) {
@@ -56,7 +55,7 @@ function giftLook(n: number) {
     color,
     ribbon,
     pattern: patterns[(n * 7) % patterns.length],
-    shape: shapes[(n * 3) % shapes.length],
+    shape: shapes[n % shapes.length],
   };
 }
 
@@ -74,33 +73,30 @@ function rewardText(reward: AdventReward) {
 
 function Gift({
   n,
-  opened,
+  claimed = false,
   state,
   grand = false,
 }: {
   n: number;
-  opened: boolean;
+  claimed?: boolean;
   state: string;
   grand?: boolean;
 }) {
   const look = giftLook(n);
   return (
     <span
-      className={`gift-art ${grand ? 'stars' : look.pattern} ${grand ? 'grand' : look.shape} ${opened ? 'opened' : ''} ${state}`}
+      className={`gift-art ${grand ? 'stars' : look.pattern} ${grand ? 'grand' : look.shape} ${claimed ? 'claimed' : ''} ${state}`}
       style={
         {
-          '--wrap': grand ? '#22306e' : look.color,
+          '--wrap': grand ? '#35446f' : look.color,
           '--ribbon': grand ? '#e9c46a' : look.ribbon,
-          // Chaque paquet bouge à son propre rythme.
-          '--d': `${(n * 1.37) % 9}s`,
-          '--t': `${7 + (n % 5)}s`,
         } as React.CSSProperties
       }
       aria-hidden="true"
     >
       <span className="gift-glow" />
       <span className="gift-box">
-        <span className="gift-lock" />
+        <span className="gift-lock">{claimed && <Check size="75%" />}</span>
       </span>
       <span className="gift-lid">
         <span className="gift-bow" />
@@ -163,13 +159,7 @@ export default function AdventCalendar({
           : 'Cadeau du jour ouvert : revenez demain pour en choisir un autre.';
   const reward = revealed ? advent.rewards[revealed - 1] : null;
   const grandState =
-    opening === grandGift
-      ? 'shaking'
-      : status.grand.claimable
-        ? 'ready'
-        : status.grand.opened
-          ? ''
-          : 'waiting';
+    opening === grandGift ? 'shaking' : status.grand.claimable ? 'ready' : '';
 
   return (
     <>
@@ -182,7 +172,6 @@ export default function AdventCalendar({
       )}
       <section className="advent-room" aria-labelledby="advent-title">
         <div className="advent-scene">
-          <AdventScene />
           <div className="advent-day-badge">
             <small>Jour</small>
             <strong>{status.day || '—'}</strong>
@@ -198,25 +187,16 @@ export default function AdventCalendar({
               <path d="M30 38 C14 28 16 16 25 17 C27 17 29 19 30 21 C31 19 33 17 35 17 C44 16 46 28 30 38 Z" />
             </svg>
             <h2 id="advent-title">Cadeaux de Noël</h2>
-            <small>✦ 1er – 24 décembre ✦</small>
+            <small>1er – 24 décembre</small>
           </div>
-          <div className="advent-counter">
-            ✦ {status.openedTotal}/24 ouverts ✦
-          </div>
+          <div className="advent-counter">{status.openedTotal}/24 ouverts</div>
         </div>
 
         <ul className="advent-gifts" aria-label="Cadeaux au pied du sapin">
           {status.regular.map((g, i) => {
             const [x, y, s] = spots[i];
             const can = !g.opened && status.available > 0 && !busy;
-            const state =
-              opening === g.gift
-                ? 'shaking'
-                : can
-                  ? 'ready'
-                  : g.opened
-                    ? ''
-                    : 'waiting';
+            const state = opening === g.gift ? 'shaking' : can ? 'ready' : '';
             return (
               <li
                 key={g.gift}
@@ -239,7 +219,7 @@ export default function AdventCalendar({
                   }
                   title={g.opened ? rewardText(g.reward) : undefined}
                 >
-                  <Gift n={g.gift} opened={g.opened} state={state} />
+                  <Gift n={g.gift} claimed={g.opened} state={state} />
                 </button>
               </li>
             );
@@ -259,7 +239,7 @@ export default function AdventCalendar({
               <Gift
                 n={grandGift}
                 grand
-                opened={status.grand.opened}
+                claimed={status.grand.opened}
                 state={grandState}
               />
               <span className="grand-label">
@@ -299,7 +279,7 @@ export default function AdventCalendar({
             <Gift
               n={revealed}
               grand={revealed === grandGift}
-              opened
+              claimed
               state="revealing"
             />
             <h3 id="advent-reveal-title">
