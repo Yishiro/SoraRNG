@@ -11,50 +11,52 @@ import {
   type AdventReward,
 } from '../game/advent';
 
-// Position des 23 cadeaux dans la pièce (x %, bas y %, taille).
-const spots: [number, number, number][] = [
-  [5, 76, 0.8],
-  [12, 74, 0.95],
-  [19.5, 77, 0.75],
-  [26, 75, 0.85],
-  [8, 87, 1],
-  [16.5, 88, 0.9],
-  [25, 86, 1.05],
-  [12, 98, 1.1],
-  [35, 75, 0.8],
-  [41.5, 73, 0.7],
-  [58.5, 73, 0.7],
-  [65, 75, 0.8],
-  [33, 88, 0.95],
-  [67, 88, 0.95],
-  [72.5, 75, 0.8],
-  [79, 73, 0.9],
-  [86, 75, 0.8],
-  [93, 77, 0.75],
-  [75.5, 86, 1],
-  [84, 85, 1.05],
-  [92, 88, 0.95],
-  [79.5, 98, 1.1],
-  [89.5, 99, 1],
+// Deux amas autour du tapis. Les coordonnées suivent la profondeur du sol.
+const spots: [number, number, number, number][] = [
+  [5, 76, 1.15, -5],
+  [13, 74, 1.62, 3],
+  [23, 73, 1.45, -4],
+  [32, 77, 1.02, 4],
+  [9, 86, 1.28, 4],
+  [20, 85, 1.75, -3],
+  [30, 88, 1.35, 3],
+  [5, 97, 1.54, -3],
+  [16, 95, 1.42, 3],
+  [25, 98, 1.15, -5],
+
+  [68, 75, 0.9, -4],
+  [75, 74, 1.44, 4],
+  [83, 72, 1.14, -3],
+  [90, 73, 1.62, 3],
+  [96, 76, 1.04, -4],
+  [66, 86, 1.18, 3],
+  [73, 85, 1.02, -4],
+  [79, 84, 1.38, 4],
+  [96, 88, 1.26, 4],
+  [62, 95, 1.17, -3],
+  [70, 96, 1.35, -4],
+  [78, 98, 1.25, 3],
+  [96, 98, 1.15, -4],
 ];
 const wraps = [
-  ['#7a1f2c', '#e9c46a'],
-  ['#22306e', '#e9c46a'],
-  ['#1f5a3a', '#e9c46a'],
-  ['#5b2a6e', '#e9c46a'],
-  ['#e9dcc2', '#8a1f2c'],
-  ['#1f6a6a', '#f2d48a'],
-  ['#b8862b', '#7a1f2c'],
+  ['#72503d', '#b69060', 'wood'],
+  ['#843e49', '#c99c68', 'fabric'],
+  ['#52644b', '#a88558', 'wood'],
+  ['#465471', '#c9a46c', 'stars'],
+  ['#b7a587', '#813f46', 'fabric'],
+  ['#565374', '#b59164', 'plain'],
+  ['#845d4c', '#ad865c', 'leather'],
+  ['#576772', '#c2b9a7', 'plain'],
+  ['#526050', '#a68862', 'wood'],
 ];
-const patterns = ['striped', 'plain', 'plain', 'stars'];
 const shapes = ['cube', 'tall', 'wide'];
 
 function giftLook(n: number) {
-  const [color, ribbon] = wraps[(n * 5) % wraps.length];
+  const [color, ribbon, pattern] = wraps[(n - 1) % wraps.length];
   return {
     color,
     ribbon,
-    pattern: patterns[(n * 7) % patterns.length],
+    pattern,
     shape: shapes[n % shapes.length],
   };
 }
@@ -88,8 +90,8 @@ function Gift({
       className={`gift-art ${grand ? 'stars' : look.pattern} ${grand ? 'grand' : look.shape} ${claimed ? 'claimed' : ''} ${state}`}
       style={
         {
-          '--wrap': grand ? '#35446f' : look.color,
-          '--ribbon': grand ? '#e9c46a' : look.ribbon,
+          '--wrap': grand ? '#3f4a6b' : look.color,
+          '--ribbon': grand ? '#d0a16a' : look.ribbon,
         } as React.CSSProperties
       }
       aria-hidden="true"
@@ -194,7 +196,7 @@ export default function AdventCalendar({
 
         <ul className="advent-gifts" aria-label="Cadeaux au pied du sapin">
           {status.regular.map((g, i) => {
-            const [x, y, s] = spots[i];
+            const [x, y, s, tilt] = spots[i];
             const can = !g.opened && status.available > 0 && !busy;
             const state = opening === g.gift ? 'shaking' : can ? 'ready' : '';
             return (
@@ -206,6 +208,8 @@ export default function AdventCalendar({
                     '--x': `${x}%`,
                     '--y': `${y}%`,
                     '--s': s,
+                    '--tilt': `${tilt}deg`,
+                    '--depth': y,
                   } as React.CSSProperties
                 }
               >

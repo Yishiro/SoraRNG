@@ -59,6 +59,22 @@ for (const width of [1280, 375]) {
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(overflow).toBe(false);
+    const gifts = page.getByRole('button', { name: /^Ouvrir le cadeau \d+$/ });
+    await expect(gifts).toHaveCount(22);
+    if (width === 1280) {
+      // Chaque coffre doit rester cliquable malgré les rangs rapprochés.
+      const blocked = await gifts.evaluateAll((buttons) =>
+        buttons
+          .filter((button) => {
+            const { x, y, width, height } = button.getBoundingClientRect();
+            return !button.contains(
+              document.elementFromPoint(x + width / 2, y + height / 2),
+            );
+          })
+          .map((button) => button.getAttribute('aria-label')),
+      );
+      expect(blocked).toEqual([]);
+    }
     await page.getByRole('button', { name: 'Ouvrir le cadeau 15' }).click();
     await expect
       .poll(() => posts.find((p) => p.kind === 'advent')?.payload)
