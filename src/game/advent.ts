@@ -21,32 +21,34 @@ const r = (munny: number, tickets = 0, fragments = 0): AdventReward => ({
 export type AdventClaim = AdventReward & { gift: number };
 
 export const advent = {
-  // Cadeaux 1 à 23 (au choix), puis le grand cadeau du 24.
+  // Récompense fixe de chaque cadeau : cadeau N → rewards[N - 1]. Les 23
+  // cadeaux du sapin sont volontairement mélangés (aucune suite logique) ;
+  // le grand cadeau du 24 reste le plus gros. Totaux inchangés.
   rewards: [
-    r(1000),
-    r(1000, 0, 10),
-    r(1500),
-    r(1500, 0, 10),
-    r(2000),
-    r(0, 2),
-    r(2000),
-    r(2000, 0, 20),
-    r(2500),
-    r(2500, 0, 20),
-    r(3000),
-    r(0, 4),
-    r(3000),
-    r(3000, 0, 30),
-    r(3500),
-    r(3500, 0, 30),
-    r(4000),
-    r(0, 4),
-    r(4000),
-    r(4000, 0, 40),
-    r(5000),
-    r(5000, 0, 40),
-    r(6000),
-    r(10000, 6, 50),
+    r(3000, 0, 30), // 1
+    r(1000), // 2
+    r(0, 4), // 3
+    r(5000), // 4
+    r(1500, 0, 10), // 5
+    r(2500), // 6
+    r(4000, 0, 40), // 7
+    r(1000, 0, 10), // 8
+    r(6000), // 9
+    r(2000, 0, 20), // 10
+    r(0, 2), // 11
+    r(3500), // 12
+    r(1500), // 13
+    r(4000), // 14
+    r(2000), // 15
+    r(5000, 0, 40), // 16
+    r(2500, 0, 20), // 17
+    r(0, 4), // 18
+    r(3000), // 19
+    r(2000), // 20
+    r(3500, 0, 30), // 21
+    r(3000), // 22
+    r(4000), // 23
+    r(10000, 6, 50), // 24 : grand cadeau
   ] as AdventReward[],
 };
 

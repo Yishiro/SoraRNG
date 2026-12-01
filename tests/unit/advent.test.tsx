@@ -24,6 +24,19 @@ describe('cadeaux de Noël', () => {
     }
   });
 
+  it('chaque cadeau a sa récompense fixe, sans suite logique', () => {
+    const munny = advent.rewards.slice(0, 23).map((r) => r.munny);
+    // Ni croissant ni décroissant : l'ordre des cadeaux ne trahit rien.
+    expect(munny).not.toEqual([...munny].sort((a, b) => a - b));
+    expect(munny).not.toEqual([...munny].sort((a, b) => b - a));
+    // La même récompense pour un même cadeau, à chaque ouverture.
+    const day = at('2026-12-02T10:00:00+01:00');
+    const a = openAdventGift(initialPlayer(), 9, day);
+    const b = openAdventGift(initialPlayer(), 9, day);
+    expect(a).toEqual(b);
+    expect(a).toMatchObject(advent.rewards[8]);
+  });
+
   it('n’ouvre rien avant le 1er décembre, heure de Paris', () => {
     const p = initialPlayer();
     const before = at('2026-11-30T22:30:00Z');
