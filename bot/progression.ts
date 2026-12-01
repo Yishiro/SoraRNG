@@ -173,7 +173,15 @@ async function streakReply(deps: ProgressionDeps, id: string, key: string) {
 export function pickAdventGift(
   status: ReturnType<typeof adventStatus>,
   random: () => number = Math.random,
+  unlimited = false,
 ): number | null {
+  // Administrateur : n'importe quel cadeau encore fermé, grand cadeau compris.
+  if (unlimited) {
+    const closed = [...status.regular, status.grand].filter((g) => !g.opened);
+    return closed.length
+      ? closed[Math.floor(random() * closed.length)].gift
+      : null;
+  }
   if (status.available > 0) {
     const closed = status.regular.filter((g) => !g.opened);
     if (closed.length) return closed[Math.floor(random() * closed.length)].gift;
@@ -201,7 +209,11 @@ async function adventReply(
 ) {
   const snap = await playerState(deps, id);
   if (!snap) return noProfile;
-  const gift = pickAdventGift(adventStatus(snap.state, Date.now()));
+  const gift = pickAdventGift(
+    adventStatus(snap.state, Date.now()),
+    Math.random,
+    snap.staffRole === 'admin',
+  );
   if (gift === null)
     return {
       content: `${adventUnavailable(adventStatus(snap.state, Date.now()))}\n${new URL('/advent', site).href}`,

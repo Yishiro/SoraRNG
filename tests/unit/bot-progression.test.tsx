@@ -66,4 +66,20 @@ describe('bot : cadeau au hasard du calendrier', () => {
     );
     expect(pickAdventGift(xmas)).toBe(24);
   });
+
+  it('/cadeau : un administrateur tire parmi tous les cadeaux fermés', async () => {
+    const { pickAdventGift } = await import('../../bot/progression');
+    const { adventStatus, adventKey } =
+      await import('../../src/game/advent-calendar-state');
+    const day2 = Date.parse('2026-12-02T10:00:00+01:00');
+    const opened = [1, 2].map((g) => adventKey(2026, g));
+    const status = adventStatus({ claimed: opened }, day2);
+    expect(pickAdventGift(status)).toBeNull();
+    expect(pickAdventGift(status, () => 0.999, true)).toBe(24);
+    expect(pickAdventGift(status, () => 0, true)).toBe(3);
+    const all = Array.from({ length: 24 }, (_, i) => adventKey(2026, i + 1));
+    expect(
+      pickAdventGift(adventStatus({ claimed: all }, day2), Math.random, true),
+    ).toBeNull();
+  });
 });

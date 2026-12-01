@@ -88,4 +88,22 @@ describe('cadeaux de Noël', () => {
       /terminés/,
     );
   });
+
+  it('un administrateur ouvre autant de cadeaux qu’il veut, une fois chacun', () => {
+    const p = initialPlayer();
+    const day2 = at('2026-12-02T10:00:00+01:00');
+    const admin = { unlimited: true };
+    for (let g = 1; g <= 24; g++) openAdventGift(p, g, day2, undefined, admin);
+    expect(adventStatus(p, day2).openedTotal).toBe(24);
+    expect(p.munny).toBe(adventTotal.munny);
+    expect(() => openAdventGift(p, 5, day2, undefined, admin)).toThrow(
+      /déjà ouvert/,
+    );
+    // Sans le mode administrateur, la règle d'un cadeau par jour s'applique.
+    const q = initialPlayer();
+    openAdventGift(q, 1, day2);
+    openAdventGift(q, 2, day2);
+    expect(() => openAdventGift(q, 3, day2)).toThrow(/revenez demain/);
+    expect(() => openAdventGift(q, grandGift, day2)).toThrow(/24 décembre/);
+  });
 });

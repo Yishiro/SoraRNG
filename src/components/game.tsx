@@ -1200,6 +1200,7 @@ export default function Game({ section }: { section: string }) {
               }
               onDismiss={() => setAdventClaim(null)}
               onOpen={(gift) => act('advent', { gift })}
+              unlimited={data?.staffRole === 'admin'}
             />
           )}
           {section === 'arena' &&

@@ -325,7 +325,12 @@ export async function mutate(
     } else if (kind === 'streak') {
       result = { success: true, ...claimStreak(p, now) };
     } else if (kind === 'advent') {
-      result = { success: true, ...openAdventGift(p, payload.gift, now) };
+      result = {
+        success: true,
+        ...openAdventGift(p, payload.gift, now, undefined, {
+          unlimited: staffRole(id) === 'admin',
+        }),
+      };
     } else if (kind === 'codex-reward') {
       const milestone = codexRewardStatus(p).find(
         (m) => m.id === payload.milestone,

@@ -36,21 +36,21 @@ try {
   assert.equal((await snapshot(player)).staffRole, 'player');
   const status = adventStatus({ claimed: [] }, Date.now());
   if (!status.grand.claimable) {
-    // Avant le 24 (ou hors décembre) : le grand cadeau reste fermé.
-    const staffBefore = await wallet(staff);
+    // Avant le 24 (ou hors décembre) : le grand cadeau reste fermé aux joueurs.
+    const playerBefore = await wallet(player);
     await assert.rejects(
-      mutate(staff, randomUUID(), 'advent', { gift: grandGift }),
+      mutate(player, randomUUID(), 'advent', { gift: grandGift }),
       /24 décembre|terminés/,
     );
-    assert.deepEqual(await wallet(staff), staffBefore);
+    assert.deepEqual(await wallet(player), playerBefore);
   }
   if (status.available === 0) {
-    const staffBefore = await wallet(staff);
+    const playerBefore = await wallet(player);
     await assert.rejects(
-      mutate(staff, randomUUID(), 'advent', { gift: 1 }),
+      mutate(player, randomUUID(), 'advent', { gift: 1 }),
       /1er décembre|terminés/,
     );
-    assert.deepEqual(await wallet(staff), staffBefore);
+    assert.deepEqual(await wallet(player), playerBefore);
   } else {
     // Un joueur ordinaire reçoit le cadeau une seule fois par clé.
     const key = randomUUID();
@@ -69,8 +69,27 @@ try {
       /déjà ouvert/,
     );
   }
+  // Administrateur : plusieurs cadeaux d'affilée, grand cadeau compris, sans
+  // attendre ; chaque cadeau reste unique.
+  const staffBefore = await wallet(staff);
+  for (const gift of [5, 6, 7, grandGift])
+    await mutate(staff, randomUUID(), 'advent', { gift });
+  const staffAfter = await wallet(staff);
+  assert.equal(
+    staffAfter[0],
+    staffBefore[0] +
+      [5, 6, 7, grandGift].reduce(
+        (sum, g) => sum + advent.rewards[g - 1].munny,
+        0,
+      ),
+  );
+  assert.equal(staffAfter[3], staffBefore[3] + 4);
+  await assert.rejects(
+    mutate(staff, randomUUID(), 'advent', { gift: 6 }),
+    /déjà ouvert/,
+  );
   console.log(
-    'PASS: cadeaux de Noël accessibles aux joueurs, grand cadeau fermé avant le 24, aucun crédit sans droit, clé rejouée sans second crédit.',
+    'PASS: administrateur sans attente (une fois par cadeau), cadeaux de Noël accessibles aux joueurs, grand cadeau fermé avant le 24, aucun crédit sans droit, clé rejouée sans second crédit.',
   );
 } finally {
   await pool.end();

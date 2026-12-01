@@ -102,8 +102,11 @@ export default function AdventCalendar({
   onOpen,
   reward,
   onDismiss,
+  unlimited = false,
 }: {
   player?: Pick<Player, 'claimed'>;
+  // Administrateur : tous les cadeaux fermés sont ouvrables, sans attendre.
+  unlimited?: boolean;
   now: number;
   busy: boolean;
   onOpen: (gift: number) => Promise<void>;
@@ -161,19 +164,21 @@ export default function AdventCalendar({
   };
   const message = !player
     ? 'Connectez-vous avec Discord pour ouvrir un cadeau.'
-    : status.closed
-      ? 'Les cadeaux de Noël sont terminés. Rendez-vous l’an prochain !'
-      : status.reached === 0
-        ? 'Les cadeaux s’ouvrent à partir du 1er décembre : un cadeau par jour, au choix.'
-        : status.available > 0
-          ? `${status.available} cadeau${status.available > 1 ? 'x' : ''} à ouvrir : choisissez celui qui vous fait envie.`
-          : status.openedRegular >= 23
-            ? 'Tous les cadeaux du sapin sont ouverts.'
-            : 'Cadeau du jour ouvert : revenez demain pour en choisir un autre.';
+    : unlimited
+      ? 'Mode administrateur : ouvrez autant de cadeaux que vous voulez, sans attendre.'
+      : status.closed
+        ? 'Les cadeaux de Noël sont terminés. Rendez-vous l’an prochain !'
+        : status.reached === 0
+          ? 'Les cadeaux s’ouvrent à partir du 1er décembre : un cadeau par jour, au choix.'
+          : status.available > 0
+            ? `${status.available} cadeau${status.available > 1 ? 'x' : ''} à ouvrir : choisissez celui qui vous fait envie.`
+            : status.openedRegular >= 23
+              ? 'Tous les cadeaux du sapin sont ouverts.'
+              : 'Cadeau du jour ouvert : revenez demain pour en choisir un autre.';
   const grandState =
     opening === grandGift
       ? 'shaking'
-      : player && status.grand.claimable
+      : player && !status.grand.opened && (unlimited || status.grand.claimable)
         ? 'ready'
         : '';
 
@@ -206,7 +211,10 @@ export default function AdventCalendar({
           {status.regular.map((g, i) => {
             const [x, y, s, tilt] = spots[i];
             const can =
-              Boolean(player) && !g.opened && status.available > 0 && !busy;
+              Boolean(player) &&
+              !g.opened &&
+              (unlimited || status.available > 0) &&
+              !busy;
             const state = [
               opening === g.gift ? 'shaking' : can ? 'ready' : '',
               !g.opened && idle?.gift === g.gift ? idle.kind : '',
@@ -241,12 +249,17 @@ export default function AdventCalendar({
           })}
           <li className="advent-gift grand-spot">
             <button
-              disabled={!player || !status.grand.claimable || busy}
+              disabled={
+                !player ||
+                status.grand.opened ||
+                !(unlimited || status.grand.claimable) ||
+                busy
+              }
               onClick={() => open(grandGift)}
               aria-label={
                 status.grand.opened
                   ? 'Grand cadeau ouvert'
-                  : status.grand.claimable
+                  : status.grand.claimable || (unlimited && player)
                     ? 'Ouvrir le grand cadeau du 24 décembre'
                     : 'Grand cadeau, s’ouvre le 24 décembre'
               }
@@ -260,7 +273,7 @@ export default function AdventCalendar({
               <span className="grand-label">
                 {status.grand.opened ? (
                   'Cadeau ouvert'
-                ) : status.grand.claimable ? (
+                ) : status.grand.claimable || (unlimited && player) ? (
                   'Le grand cadeau !'
                 ) : (
                   <>

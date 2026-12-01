@@ -57,6 +57,9 @@ export function openAdventGift(
   gift: unknown,
   now: number,
   year = adventYear,
+  // Administrateurs : aucun délai (jour, rattrapage, 24 décembre, clôture).
+  // Chaque cadeau ne s'ouvre toujours qu'une fois.
+  options: { unlimited?: boolean } = {},
 ) {
   if (
     !Number.isInteger(gift) ||
@@ -68,8 +71,11 @@ export function openAdventGift(
   const n = gift as number;
   const chosen = n === grandGift ? status.grand : status.regular[n - 1];
   if (chosen.opened) throw new Error('Ce cadeau est déjà ouvert.');
-  if (status.closed) throw new Error('Les cadeaux de Noël sont terminés.');
-  if (n === grandGift) {
+  if (options.unlimited) {
+    // Pas de condition de date pour un administrateur.
+  } else if (status.closed) {
+    throw new Error('Les cadeaux de Noël sont terminés.');
+  } else if (n === grandGift) {
     if (!status.grand.claimable)
       throw new Error('Le grand cadeau s’ouvre le 24 décembre.');
   } else if (status.available <= 0)
