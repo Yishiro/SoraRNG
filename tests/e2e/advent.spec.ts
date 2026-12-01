@@ -1,16 +1,29 @@
 import { test, expect, type Page } from '@playwright/test';
 import { initialPlayer, type Player } from '../../src/game/core';
 
-async function mock(page: Page, staffRole: 'admin' | 'player') {
+async function mock(page: Page, staffRole: 'player' | null) {
   const player: Player = { ...initialPlayer(), claimed: ['advent:2026:7'] };
   const posts: { kind: string; payload: Record<string, unknown> }[] = [];
   await page.route('**/api/game', (route) => {
+    if (!staffRole)
+      return route.fulfill({
+        status: 401,
+        json: { error: 'Connexion Discord requise' },
+      });
     if (route.request().method() === 'POST') {
       const body = route.request().postDataJSON();
       posts.push(body);
       // Le serveur confirme : le cadeau passe dans la liste des ouverts.
       player.claimed = [...player.claimed, `advent:2026:${body.payload.gift}`];
-      return route.fulfill({ json: { success: true } });
+      return route.fulfill({
+        json: {
+          success: true,
+          gift: body.payload.gift,
+          munny: 4321,
+          tickets: 0,
+          fragments: 0,
+        },
+      });
     }
     return route.fulfill({
       json: {
@@ -42,12 +55,13 @@ for (const width of [1280, 375]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.clock.install({ time: new Date('2026-12-03T10:00:00+01:00') });
-    const posts = await mock(page, 'admin');
+    const posts = await mock(page, 'player');
     await page.goto('/advent');
     await expect(
       page.getByRole('heading', { name: 'Cadeaux de Noël' }),
     ).toBeVisible();
-    await expect(page.getByText(/Aperçu réservé à l’équipe/)).toBeVisible();
+    await expect(page.getByText(/À gagner au total/)).toHaveCount(0);
+    await expect(page.getByText(/4[\s\u202f]321/)).toHaveCount(0);
     await expect(page.getByText(/2 cadeaux à ouvrir/)).toBeVisible();
     await expect(
       page.getByRole('button', { name: /Cadeau 7 ouvert/ }),
@@ -81,23 +95,28 @@ for (const width of [1280, 375]) {
       .toEqual({ gift: 15 });
     const dialog = page.getByRole('dialog', { name: 'Surprise !' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(/Munny/)).toBeVisible();
+    await expect(dialog.getByText(/4[\s\u202f]321/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Merci !' }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByText(/1 cadeau à ouvrir/)).toBeVisible();
   });
 }
 
-test('cadeaux de Noël cachés aux joueurs', async ({ page }) => {
-  await mock(page, 'player');
+test('calendrier consultable sans compte, ouverture réservée aux joueurs connectés', async ({
+  page,
+}) => {
+  await mock(page, null);
   await page.goto('/advent');
   await expect(
-    page.getByText('Cette page n’est pas encore disponible.'),
+    page.getByRole('heading', { name: 'Cadeaux de Noël' }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Connectez-vous avec Discord pour ouvrir un cadeau.'),
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: /Calendrier de l’Avent/ }),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
   await expect(
-    page.getByRole('button', { name: /Ouvrir le cadeau/ }),
-  ).toHaveCount(0);
+    page.getByRole('button', { name: 'Ouvrir le cadeau 1', exact: true }),
+  ).toBeDisabled();
 });

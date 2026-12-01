@@ -8535,17 +8535,6 @@ a.workshop-chip {
 }
 
 /* Cadeaux de Noël (calendrier de l'Avent) : chalet immersif. */
-.advent-staff-note {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 0 0 12px;
-  padding: 8px 12px;
-  border: 1px dashed #ffffff2e;
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 13px;
-}
 .advent-room {
   --advent-gold: #d7b574;
   --advent-cream: #fff0cf;
@@ -8703,15 +8692,10 @@ a.workshop-chip {
   border-top: 1px solid #80633f;
   text-align: center;
 }
-.advent-message,
-.advent-total {
+.advent-message {
   margin: 0;
   color: var(--advent-cream);
   font-size: 14px;
-}
-.advent-total {
-  color: #d7c3a6;
-  font-size: 12px;
 }
 
 /* Assemblage des coffres fermés à partir de leur façade et de leur couvercle. */

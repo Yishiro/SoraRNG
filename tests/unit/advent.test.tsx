@@ -1,20 +1,20 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { initialPlayer } from '../../src/game/core';
-import {
-  advent,
-  adventStatus,
-  adventTotal,
-  grandGift,
-  openAdventGift,
-} from '../../src/game/advent';
+import { advent, adventTotal, openAdventGift } from '../../src/game/advent';
+import { adventStatus, grandGift } from '../../src/game/advent-calendar-state';
 
 const at = (iso: string) => Date.parse(iso);
 
 describe('cadeaux de Noël', () => {
-  it('reste réservé à l’équipe : 23 cadeaux et un grand cadeau, le plus gros', () => {
-    expect(advent.public).toBe(false);
+  it('23 cadeaux et un grand cadeau, le plus gros', () => {
     expect(advent.rewards).toHaveLength(24);
+    const status = adventStatus(
+      initialPlayer(),
+      at('2026-12-01T10:00:00+01:00'),
+    );
+    expect(status.regular[0]).toEqual({ gift: 1, opened: false });
+    expect(status.grand).toEqual({ gift: 24, opened: false, claimable: false });
     expect(adventTotal).toEqual({ munny: 70_000, tickets: 16, fragments: 250 });
     const grand = advent.rewards[grandGift - 1];
     for (const r of advent.rewards.slice(0, 23)) {

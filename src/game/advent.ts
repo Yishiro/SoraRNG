@@ -1,14 +1,10 @@
-// Cadeaux de Noël (calendrier de l'Avent) : 23 cadeaux au pied du sapin et un
-// grand cadeau à part. Chaque jour du 1er au 23 décembre (jours de Paris)
-// donne droit à un cadeau, au choix parmi ceux qui restent ; les jours manqués
-// se rattrapent jusqu'au 31 décembre. Le grand cadeau ne s'ouvre qu'à partir
-// du 24 décembre.
-//
-// Visibilité : réservé à l'équipe (administrateurs et modérateurs) tant que
-// `public` vaut false. Récompenses proposées, à valider par le propriétaire
-// avant l'ouverture à tous.
 import type { Player } from './core';
-import { parisDay } from './streak';
+import {
+  adventKey,
+  adventStatus,
+  adventYear,
+  grandGift,
+} from './advent-calendar-state';
 
 export type AdventReward = {
   munny: number;
@@ -22,12 +18,9 @@ const r = (munny: number, tickets = 0, fragments = 0): AdventReward => ({
   fragments,
 });
 
-export const grandGift = 24;
-export const regularGifts = 23;
+export type AdventClaim = AdventReward & { gift: number };
 
 export const advent = {
-  year: 2026,
-  public: false,
   // Cadeaux 1 à 23 (au choix), puis le grand cadeau du 24.
   rewards: [
     r(1000),
@@ -57,53 +50,11 @@ export const advent = {
   ] as AdventReward[],
 };
 
-export const adventKey = (year: number, gift: number) =>
-  `advent:${year}:${gift}`;
-
-export function adventStatus(
-  player: Pick<Player, 'claimed'>,
-  now: number,
-  year = advent.year,
-) {
-  const today = parisDay(now);
-  const [y, m, d] = today.split('-').map(Number);
-  const december = y === year && m === 12;
-  const closed = y > year;
-  // Jour atteint : 0 avant décembre, plafonné à 24.
-  const reached = closed ? 24 : december ? Math.min(d, 24) : 0;
-  const gifts = advent.rewards.map((reward, i) => ({
-    gift: i + 1,
-    reward,
-    opened: player.claimed.includes(adventKey(year, i + 1)),
-  }));
-  const regular = gifts.slice(0, regularGifts);
-  const openedRegular = regular.filter((g) => g.opened).length;
-  // Un cadeau par jour écoulé, du 1er au 23.
-  const allowance = closed ? 0 : Math.min(reached, regularGifts);
-  const available = Math.max(0, allowance - openedRegular);
-  const grand = gifts[grandGift - 1];
-  return {
-    year,
-    today,
-    day: december ? d : 0,
-    closed,
-    reached,
-    regular,
-    openedRegular,
-    available,
-    grand: {
-      ...grand,
-      claimable: !closed && !grand.opened && reached >= grandGift,
-    },
-    openedTotal: gifts.filter((g) => g.opened).length,
-  };
-}
-
 export function openAdventGift(
   player: Player,
   gift: unknown,
   now: number,
-  year = advent.year,
+  year = adventYear,
 ) {
   if (
     !Number.isInteger(gift) ||
@@ -125,11 +76,12 @@ export function openAdventGift(
         ? 'Les cadeaux s’ouvrent à partir du 1er décembre.'
         : 'Vous avez ouvert le cadeau du jour : revenez demain.',
     );
+  const reward = advent.rewards[n - 1];
   player.claimed.push(adventKey(year, n));
-  player.munny += chosen.reward.munny;
-  player.tickets += chosen.reward.tickets;
-  player.fragments += chosen.reward.fragments;
-  return { gift: n, ...chosen.reward };
+  player.munny += reward.munny;
+  player.tickets += reward.tickets;
+  player.fragments += reward.fragments;
+  return { gift: n, ...reward };
 }
 
 export const adventTotal = advent.rewards.reduce(

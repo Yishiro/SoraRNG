@@ -1,15 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Check, EyeOff, Gem, Lock, Snowflake, Ticket } from 'lucide-react';
+import { Check, Gem, Lock, Snowflake, Ticket } from 'lucide-react';
 import type { Player } from '../game/core';
-import {
-  advent,
-  adventKey,
-  adventStatus,
-  adventTotal,
-  grandGift,
-  type AdventReward,
-} from '../game/advent';
+import { adventStatus, grandGift } from '../game/advent-calendar-state';
+import type { AdventClaim } from '../game/advent';
 
 // Deux amas autour du tapis. Les coordonnées suivent la profondeur du sol.
 const spots: [number, number, number, number][] = [
@@ -61,18 +55,6 @@ function giftLook(n: number) {
   };
 }
 
-function rewardText(reward: AdventReward) {
-  return [
-    reward.munny ? `${reward.munny.toLocaleString('fr-FR')} Munny` : '',
-    reward.tickets
-      ? `${reward.tickets} ticket${reward.tickets > 1 ? 's' : ''}`
-      : '',
-    reward.fragments ? `${reward.fragments} fragments` : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
-
 function Gift({
   n,
   claimed = false,
@@ -112,66 +94,52 @@ export default function AdventCalendar({
   now,
   busy,
   onOpen,
+  reward,
+  onDismiss,
 }: {
-  player: Player;
+  player?: Pick<Player, 'claimed'>;
   now: number;
   busy: boolean;
-  onOpen: (gift: number) => Promise<unknown> | void;
+  onOpen: (gift: number) => Promise<void>;
+  reward: AdventClaim | null;
+  onDismiss: () => void;
 }) {
   const [opening, setOpening] = useState<number | null>(null);
-  const [revealed, setRevealed] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const claimed = player.claimed;
-  const confirmed =
-    opening !== null && claimed.includes(adventKey(advent.year, opening));
-  // La révélation s'affiche quand le serveur a confirmé l'ouverture ; en cas
-  // de refus, le cadeau arrête simplement de trembler.
   useEffect(() => {
-    if (opening === null) return;
-    if (confirmed) {
-      // Synchronise l'animation avec l'état confirmé par le serveur.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setRevealed(opening);
-      setOpening(null);
-      return;
-    }
-    if (!busy) {
-      const timer = setTimeout(() => setOpening(null), 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [confirmed, opening, busy]);
-  useEffect(() => {
-    if (revealed !== null) closeRef.current?.focus();
-  }, [revealed]);
+    if (reward) closeRef.current?.focus();
+  }, [reward]);
 
   if (!now) return <p role="status">Chargement des cadeaux…</p>;
-  const status = adventStatus(player, now);
+  const status = adventStatus(player ?? { claimed: [] }, now);
   const open = async (n: number) => {
     setOpening(n);
-    await onOpen(n);
+    try {
+      await onOpen(n);
+    } finally {
+      setOpening(null);
+    }
   };
-  const message = status.closed
-    ? 'Les cadeaux de Noël sont terminés. Rendez-vous l’an prochain !'
-    : status.reached === 0
-      ? 'Les cadeaux s’ouvrent à partir du 1er décembre : un cadeau par jour, au choix.'
-      : status.available > 0
-        ? `${status.available} cadeau${status.available > 1 ? 'x' : ''} à ouvrir : choisissez celui qui vous fait envie.`
-        : status.openedRegular >= 23
-          ? 'Tous les cadeaux du sapin sont ouverts.'
-          : 'Cadeau du jour ouvert : revenez demain pour en choisir un autre.';
-  const reward = revealed ? advent.rewards[revealed - 1] : null;
+  const message = !player
+    ? 'Connectez-vous avec Discord pour ouvrir un cadeau.'
+    : status.closed
+      ? 'Les cadeaux de Noël sont terminés. Rendez-vous l’an prochain !'
+      : status.reached === 0
+        ? 'Les cadeaux s’ouvrent à partir du 1er décembre : un cadeau par jour, au choix.'
+        : status.available > 0
+          ? `${status.available} cadeau${status.available > 1 ? 'x' : ''} à ouvrir : choisissez celui qui vous fait envie.`
+          : status.openedRegular >= 23
+            ? 'Tous les cadeaux du sapin sont ouverts.'
+            : 'Cadeau du jour ouvert : revenez demain pour en choisir un autre.';
   const grandState =
-    opening === grandGift ? 'shaking' : status.grand.claimable ? 'ready' : '';
+    opening === grandGift
+      ? 'shaking'
+      : player && status.grand.claimable
+        ? 'ready'
+        : '';
 
   return (
     <>
-      {!advent.public && (
-        <p className="advent-staff-note" role="note">
-          <EyeOff size={14} aria-hidden="true" /> Aperçu réservé à l’équipe :
-          les joueurs ne voient pas encore cette page. Les récompenses sont des
-          propositions à valider.
-        </p>
-      )}
       <section className="advent-room" aria-labelledby="advent-title">
         <div className="advent-scene">
           <div className="advent-day-badge">
@@ -197,7 +165,8 @@ export default function AdventCalendar({
         <ul className="advent-gifts" aria-label="Cadeaux au pied du sapin">
           {status.regular.map((g, i) => {
             const [x, y, s, tilt] = spots[i];
-            const can = !g.opened && status.available > 0 && !busy;
+            const can =
+              Boolean(player) && !g.opened && status.available > 0 && !busy;
             const state = opening === g.gift ? 'shaking' : can ? 'ready' : '';
             return (
               <li
@@ -218,10 +187,9 @@ export default function AdventCalendar({
                   onClick={() => open(g.gift)}
                   aria-label={
                     g.opened
-                      ? `Cadeau ${g.gift} ouvert : ${rewardText(g.reward)}`
+                      ? `Cadeau ${g.gift} ouvert`
                       : `Ouvrir le cadeau ${g.gift}`
                   }
-                  title={g.opened ? rewardText(g.reward) : undefined}
                 >
                   <Gift n={g.gift} claimed={g.opened} state={state} />
                 </button>
@@ -230,11 +198,11 @@ export default function AdventCalendar({
           })}
           <li className="advent-gift grand-spot">
             <button
-              disabled={!status.grand.claimable || busy}
+              disabled={!player || !status.grand.claimable || busy}
               onClick={() => open(grandGift)}
               aria-label={
                 status.grand.opened
-                  ? `Grand cadeau ouvert : ${rewardText(status.grand.reward)}`
+                  ? 'Grand cadeau ouvert'
                   : status.grand.claimable
                     ? 'Ouvrir le grand cadeau du 24 décembre'
                     : 'Grand cadeau, s’ouvre le 24 décembre'
@@ -248,7 +216,7 @@ export default function AdventCalendar({
               />
               <span className="grand-label">
                 {status.grand.opened ? (
-                  rewardText(status.grand.reward)
+                  'Cadeau ouvert'
                 ) : status.grand.claimable ? (
                   'Le grand cadeau !'
                 ) : (
@@ -264,30 +232,27 @@ export default function AdventCalendar({
           <p className="advent-message" role="status">
             {message}
           </p>
-          <p className="advent-total">
-            À gagner au total : {rewardText(adventTotal)}
-          </p>
         </div>
       </section>
 
-      {revealed !== null && reward && (
+      {reward && (
         <div
           className="advent-reveal"
           role="dialog"
           aria-modal="true"
           aria-labelledby="advent-reveal-title"
-          onKeyDown={(e) => e.key === 'Escape' && setRevealed(null)}
+          onKeyDown={(e) => e.key === 'Escape' && onDismiss()}
         >
           <div className="advent-reveal-card">
             <div className="advent-burst" aria-hidden="true" />
             <Gift
-              n={revealed}
-              grand={revealed === grandGift}
+              n={reward.gift}
+              grand={reward.gift === grandGift}
               claimed
               state="revealing"
             />
             <h3 id="advent-reveal-title">
-              {revealed === grandGift ? 'Joyeux Noël !' : 'Surprise !'}
+              {reward.gift === grandGift ? 'Joyeux Noël !' : 'Surprise !'}
             </h3>
             <ul>
               {reward.munny > 0 && (
@@ -312,7 +277,7 @@ export default function AdventCalendar({
             <button
               ref={closeRef}
               className="primary"
-              onClick={() => setRevealed(null)}
+              onClick={() => onDismiss()}
             >
               Merci !
             </button>

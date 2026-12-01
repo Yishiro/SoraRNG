@@ -69,7 +69,7 @@ import RecycleWorkshop from './recycle-workshop';
 import Leaderboards from './leaderboards';
 import Arena from './arena';
 import AdventCalendar from './advent-calendar';
-import { advent } from '../game/advent';
+import type { AdventClaim } from '../game/advent';
 import { isStandardCardId, standardCards } from '../game/event-cards';
 import Events from './events';
 import ActivityFeed from './activity-feed';
@@ -177,6 +177,10 @@ export default function Game({ section }: { section: string }) {
     return () => clearTimeout(timer);
   }, [message]);
   const [sending, setBusy] = useState(false);
+  const [adventClaim, setAdventClaim] = useState<{
+    playerId: string;
+    reward: AdventClaim;
+  } | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(
     null,
   );
@@ -382,6 +386,12 @@ export default function Game({ section }: { section: string }) {
             ? `${result.amount.toLocaleString('fr-FR')} Munny récupérés.`
             : `${result.amount.toLocaleString('fr-FR')} Munny ${request.kind === 'deposit' ? 'déposés à la banque' : 'retirés de la banque'}. Disponible : ${result.wallet.toLocaleString('fr-FR')} Munny · Épargne : ${BigInt(result.bank).toLocaleString('fr-FR')} Munny.`,
         );
+      } else if (request.kind === 'advent') {
+        const { gift, munny, tickets, fragments } = result as AdventClaim;
+        setAdventClaim({
+          playerId: request.playerId,
+          reward: { gift, munny, tickets, fragments },
+        });
       } else setMessage('Votre progression a été enregistrée.');
       try {
         await refresh(true);
@@ -576,17 +586,14 @@ export default function Game({ section }: { section: string }) {
               {label}
             </Link>
           ))}
-          {(advent.public ||
-            (data?.staffRole && data.staffRole !== 'player')) && (
-            <Link
-              onClick={() => setMobile(false)}
-              className={section === 'advent' ? 'active' : ''}
-              href="/advent"
-              aria-current={section === 'advent' ? 'page' : undefined}
-            >
-              <Gift size={19} aria-hidden="true" /> Calendrier de l’Avent
-            </Link>
-          )}
+          <Link
+            onClick={() => setMobile(false)}
+            className={section === 'advent' ? 'active' : ''}
+            href="/advent"
+            aria-current={section === 'advent' ? 'page' : undefined}
+          >
+            <Gift size={19} aria-hidden="true" /> Calendrier de l’Avent
+          </Link>
           {data?.staffRole && data.staffRole !== 'player' && (
             <Link
               onClick={() => setMobile(false)}
@@ -1181,20 +1188,20 @@ export default function Game({ section }: { section: string }) {
                 </button>
               </section>
             ))}
-          {section === 'advent' &&
-            (player &&
-            data &&
-            (advent.public ||
-              (data.staffRole && data.staffRole !== 'player')) ? (
-              <AdventCalendar
-                player={player}
-                now={now}
-                busy={busy}
-                onOpen={(gift) => act('advent', { gift })}
-              />
-            ) : (
-              <p>Cette page n’est pas encore disponible.</p>
-            ))}
+          {section === 'advent' && (
+            <AdventCalendar
+              player={player}
+              now={now}
+              busy={busy}
+              reward={
+                adventClaim && adventClaim.playerId === data?.id
+                  ? adventClaim.reward
+                  : null
+              }
+              onDismiss={() => setAdventClaim(null)}
+              onOpen={(gift) => act('advent', { gift })}
+            />
+          )}
           {section === 'arena' &&
             (player && data ? (
               <Arena player={player} playerId={data.id} cards={cards} />
