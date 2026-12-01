@@ -39,15 +39,15 @@ const spots: [number, number, number][] = [
   [89.5, 99, 1],
 ];
 const wraps = [
-  ['#c62f3a', '#f4c95d'],
-  ['#2f7a46', '#f4f8ff'],
-  ['#2b5fa8', '#f4c95d'],
-  ['#7d3fa6', '#7ff0d0'],
-  ['#d98b1f', '#c62f3a'],
-  ['#1f8a8a', '#ffd166'],
-  ['#e8e2d4', '#c62f3a'],
+  ['#7a1f2c', '#e9c46a'],
+  ['#22306e', '#e9c46a'],
+  ['#1f5a3a', '#e9c46a'],
+  ['#5b2a6e', '#e9c46a'],
+  ['#e9dcc2', '#8a1f2c'],
+  ['#1f6a6a', '#f2d48a'],
+  ['#b8862b', '#7a1f2c'],
 ];
-const patterns = ['stripes', 'dots', 'plain', 'stars'];
+const patterns = ['stripes', 'dots', 'harlequin', 'stars', 'plain'];
 const shapes = ['cube', 'tall', 'wide'];
 
 function giftLook(n: number) {
@@ -89,14 +89,19 @@ function Gift({
       className={`gift-art ${grand ? 'stars' : look.pattern} ${grand ? 'grand' : look.shape} ${opened ? 'opened' : ''} ${state}`}
       style={
         {
-          '--wrap': grand ? '#22327a' : look.color,
-          '--ribbon': grand ? '#f4c95d' : look.ribbon,
+          '--wrap': grand ? '#22306e' : look.color,
+          '--ribbon': grand ? '#e9c46a' : look.ribbon,
+          // Chaque paquet bouge à son propre rythme.
+          '--d': `${(n * 1.37) % 9}s`,
+          '--t': `${7 + (n % 5)}s`,
         } as React.CSSProperties
       }
       aria-hidden="true"
     >
       <span className="gift-glow" />
-      <span className="gift-box" />
+      <span className="gift-box">
+        <span className="gift-lock" />
+      </span>
       <span className="gift-lid">
         <span className="gift-bow" />
       </span>
@@ -181,17 +186,25 @@ export default function AdventCalendar({
           <div className="advent-day-badge">
             <small>Jour</small>
             <strong>{status.day || '—'}</strong>
-            <Snowflake size={16} aria-hidden="true" />
+            <Snowflake size={14} aria-hidden="true" />
           </div>
           <div className="advent-banner">
+            <svg
+              className="advent-emblem"
+              viewBox="0 0 60 40"
+              aria-hidden="true"
+            >
+              <path d="M12 16 L10 6 L20 11 L30 2 L40 11 L50 6 L48 16 Z" />
+              <path d="M30 38 C14 28 16 16 25 17 C27 17 29 19 30 21 C31 19 33 17 35 17 C44 16 46 28 30 38 Z" />
+            </svg>
             <h2 id="advent-title">Cadeaux de Noël</h2>
-            <small>1er – 24 décembre</small>
+            <small>✦ 1er – 24 décembre ✦</small>
           </div>
-          <div className="advent-counter">{status.openedTotal}/24 ouverts</div>
+          <div className="advent-counter">
+            ✦ {status.openedTotal}/24 ouverts ✦
+          </div>
         </div>
-        <p className="advent-message" role="status">
-          {message}
-        </p>
+
         <ul className="advent-gifts" aria-label="Cadeaux au pied du sapin">
           {status.regular.map((g, i) => {
             const [x, y, s] = spots[i];
@@ -263,9 +276,14 @@ export default function AdventCalendar({
             </button>
           </li>
         </ul>
-        <p className="advent-total">
-          À gagner au total : {rewardText(adventTotal)}
-        </p>
+        <div className="advent-plaque">
+          <p className="advent-message" role="status">
+            {message}
+          </p>
+          <p className="advent-total">
+            À gagner au total : {rewardText(adventTotal)}
+          </p>
+        </div>
       </section>
 
       {revealed !== null && reward && (
