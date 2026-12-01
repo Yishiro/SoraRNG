@@ -8,6 +8,7 @@ import { worlds } from '../../../src/game/worlds';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../src/server/auth';
 import { rarities } from '../../../src/game/config';
+import { isStandardCardId } from '../../../src/game/event-cards';
 import Achievements from '../../../src/components/achievements';
 import { membership } from '../../../src/server/community';
 export const dynamic = 'force-dynamic';
@@ -26,9 +27,10 @@ export default async function ProfilePage({
   if (!row || row.state.moderation?.suspended) notFound();
   const p: Player = row.state;
   const cards = await catalog();
-  const discovered = new Set(
-    p.discoveries ?? p.copies.map((copy) => copy.cardId),
-  ).size;
+  // Le Codex compte les 150 cartes de base ; les cartes d'événement à part.
+  const discovered = [
+    ...new Set(p.discoveries ?? p.copies.map((copy) => copy.cardId)),
+  ].filter(isStandardCardId).length;
   const owned = new Set(p.copies.map((copy) => copy.cardId));
   const favorites = showcaseCopies(p);
   const discoveries = new Set([...(p.discoveries ?? []), ...owned]);
@@ -88,8 +90,7 @@ export default async function ProfilePage({
           </p>
         )}
         <p>
-          {p.copies.length} exemplaires ·{' '}
-          {p.discoveries?.length ?? new Set(p.copies.map((c) => c.cardId)).size}
+          {p.copies.length} exemplaires · {discovered}
           /150 modèles découverts · {p.summons} invocations.
         </p>
         <p>
@@ -109,7 +110,7 @@ export default async function ProfilePage({
           <div>
             <span>Modèles possédés</span>
             <strong>
-              {owned.size}
+              {[...owned].filter(isStandardCardId).length}
               <small> / 150</small>
             </strong>
           </div>

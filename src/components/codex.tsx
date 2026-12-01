@@ -1,14 +1,16 @@
 'use client';
 import { useState } from 'react';
-import { BookOpen, LockKeyhole, Sparkles } from 'lucide-react';
+import { BookOpen, LockKeyhole, Snowflake, Sparkles } from 'lucide-react';
 import type { Card, Player } from '../game/core';
 import { collectionProgress, discoveryIds } from '../game/collection';
 import GameCard from './game-card';
 export default function Codex({
   cards,
+  eventCards = [],
   player,
 }: {
   cards: Card[];
+  eventCards?: Card[];
   player?: Player;
 }) {
   const [catalogue, setCatalogue] = useState(false);
@@ -22,18 +24,19 @@ export default function Codex({
   const progress = collectionProgress(cards, player, holo);
   const normal = collectionProgress(cards, player, false),
     foil = collectionProgress(cards, player, true);
-  const filtered = cards.filter(
-    (c) =>
-      (rarity === 'Toutes' || c.rarity === rarity) &&
-      (origin === 'Tous' || c.origin === origin) &&
-      (status === 'Toutes' ||
-        (status === 'Découvertes' ? ids.has(c.id) : !ids.has(c.id))) &&
-      (!search ||
-        ((preview || ids.has(c.id)) &&
-          `${c.name} ${c.version} ${c.id}`
-            .toLocaleLowerCase('fr')
-            .includes(search.toLocaleLowerCase('fr')))),
-  );
+  // Les mêmes filtres s'appliquent au Codex et à l'édition limitée.
+  const matches = (c: Card) =>
+    (rarity === 'Toutes' || c.rarity === rarity) &&
+    (origin === 'Tous' || c.origin === origin) &&
+    (status === 'Toutes' ||
+      (status === 'Découvertes' ? ids.has(c.id) : !ids.has(c.id))) &&
+    (!search ||
+      ((preview || ids.has(c.id)) &&
+        `${c.name} ${c.version} ${c.id}`
+          .toLocaleLowerCase('fr')
+          .includes(search.toLocaleLowerCase('fr'))));
+  const filtered = cards.filter(matches);
+  const events = eventCards.filter(matches);
   return (
     <>
       <section className="panel codex-overview">
@@ -217,6 +220,46 @@ export default function Codex({
           </div>
         )}
       </section>
+      {eventCards.length > 0 && (
+        <section className="panel" aria-labelledby="codex-event-title">
+          <div className="section-title">
+            <h2 id="codex-event-title">
+              <Snowflake size={18} aria-hidden="true" /> Édition limitée · Hiver
+              2026
+            </h2>
+            <small>
+              {eventCards.filter((c) => ids.has(c.id)).length}/
+              {eventCards.length} découvertes · hors des 150 du Codex
+            </small>
+          </div>
+          <p>
+            Cartes exclusives du Booster hivernal, en vente jusqu’au 6 janvier.
+          </p>
+          <div className="cards-grid">
+            {events.map((card) =>
+              preview || ids.has(card.id) ? (
+                <div key={card.id}>
+                  <GameCard card={card} holographic={holo} />
+                </div>
+              ) : (
+                <article
+                  className="game-card unknown-card"
+                  data-card-id={card.id}
+                  key={card.id}
+                >
+                  <span className="card-top">
+                    {card.rarity} · {card.id}
+                  </span>
+                  <LockKeyhole size={38} />
+                  <h3>Carte d’hiver</h3>
+                  <p>{card.origin}</p>
+                  <small>Ouvrez le Booster hivernal pour la révéler</small>
+                </article>
+              ),
+            )}
+          </div>
+        </section>
+      )}
     </>
   );
 }

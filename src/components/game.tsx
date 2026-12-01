@@ -70,6 +70,7 @@ import Leaderboards from './leaderboards';
 import Arena from './arena';
 import AdventCalendar from './advent-calendar';
 import { advent } from '../game/advent';
+import { isStandardCardId, standardCards } from '../game/event-cards';
 import Events from './events';
 import ActivityFeed from './activity-feed';
 import Quests from './quests';
@@ -446,9 +447,10 @@ export default function Game({ section }: { section: string }) {
     await requestAction('/api/economy', kind, payload);
   }
   const cards = data?.cards ?? publicCards;
-  const discovered = new Set(
-    player?.discoveries ?? player?.copies.map((c) => c.cardId),
-  ).size;
+  const discovered = [
+    ...new Set(player?.discoveries ?? player?.copies.map((c) => c.cardId)),
+  ].filter(isStandardCardId).length;
+  const baseCards = standardCards(cards);
   const active = nav.find((n) => n[0] === section);
   const sectionTitle =
     active?.[1] ??
@@ -785,7 +787,7 @@ export default function Game({ section }: { section: string }) {
               pending={Boolean(
                 pendingAction && pendingAction.playerId === data?.id,
               )}
-              ready={cards.length === 150}
+              ready={baseCards.length === 150}
               onSummon={(mode) => void act('summon', { mode })}
             />
           )}
@@ -826,7 +828,11 @@ export default function Game({ section }: { section: string }) {
                   />
                 </>
               )}
-              <Codex cards={cards} player={player} />
+              <Codex
+                cards={baseCards}
+                eventCards={cards.filter((c) => !isStandardCardId(c.id))}
+                player={player}
+              />
             </>
           )}
           {section === 'worlds' && <WorldBook cards={cards} player={player} />}

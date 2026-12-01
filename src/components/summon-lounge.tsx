@@ -1,4 +1,5 @@
 'use client';
+import { isStandardCardId } from '../game/event-cards';
 import { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -38,9 +39,11 @@ export default function SummonLounge({
   const [mode, setMode] = useState<(typeof modes)[number]['id']>('single');
   const selected = modes.find((m) => m.id === mode)!;
   const cost = selected.count * economy.summon;
-  const discovered = new Set(
-    player?.discoveries ?? player?.copies.map((copy) => copy.cardId) ?? [],
-  ).size;
+  const discovered = [
+    ...new Set(
+      player?.discoveries ?? player?.copies.map((copy) => copy.cardId) ?? [],
+    ),
+  ].filter(isStandardCardId).length;
   const issue = !player
     ? 'Connectez-vous avec Discord pour ouvrir un sachet.'
     : !ready

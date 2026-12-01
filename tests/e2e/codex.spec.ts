@@ -32,16 +32,17 @@ test('personal Codex preserves past discoveries, hides unknowns and separates ho
   await expect(
     page.getByText('DÉCOUVERTES PERSONNELLES', { exact: true }),
   ).toBeVisible();
-  await expect(page.locator('.unknown-card')).toHaveCount(149);
+  // 149 cartes de base inconnues + les 39 cartes d'hiver (section à part).
+  await expect(page.locator('.unknown-card')).toHaveCount(149 + 39);
   await expect(page.locator('.illustrated-card')).toHaveCount(1);
   await page
     .getByRole('button', { name: 'Holographiques', exact: true })
     .click();
-  await expect(page.locator('.unknown-card')).toHaveCount(150);
+  await expect(page.locator('.unknown-card')).toHaveCount(150 + 39);
   await page
     .getByRole('button', { name: 'Afficher le catalogue complet' })
     .click();
-  await expect(page.locator('.illustrated-card.holo')).toHaveCount(150);
+  await expect(page.locator('.illustrated-card.holo')).toHaveCount(150 + 39);
   await page.getByLabel('Origine du Codex').selectOption('KH1');
   await expect(page.locator('.illustrated-card')).toHaveCount(
     catalog.cards.filter((c: { origin: string }) => c.origin === 'KH1').length,

@@ -1,14 +1,16 @@
 import type { Card } from '../game/core';
 import type { summonOdds } from '../game/boosts';
 import { rarities } from '../game/config';
+import { standardCards } from '../game/event-cards';
 
 export default function SummonRates({
-  cards,
+  cards: all,
   odds,
 }: {
   cards: Card[];
   odds: ReturnType<typeof summonOdds>;
 }) {
+  const cards = standardCards(all);
   return (
     <section className="panel">
       <h2>Probabilités d’obtention</h2>

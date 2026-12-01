@@ -2,6 +2,7 @@
 // `cardIds: null` = tout le catalogue, en attendant les cartes du thème.
 import type { Boost } from './boosts';
 import { holoRate } from './config';
+import { winterCardIds } from './event-cards';
 
 export type ThemedBooster = {
   id: string;
@@ -23,14 +24,14 @@ export const themedBoosters: ThemedBooster[] = [
     id: 'hiver-2026',
     name: 'Booster hivernal',
     description:
-      'Édition de Noël : Rares et Épiques plus fréquentes. Les cartes d’hiver rejoindront ce booster prochainement.',
+      'Édition de Noël : 39 cartes d’hiver exclusives, de la Ville de Noël à Arendelle.',
     tone: 'winter',
     start: '2026-12-01T00:00:00+01:00',
     end: '2027-01-07T00:00:00+01:00',
     cost: 1500,
     rates: [8790, 700, 350, 120, 36, 4],
     holoRate,
-    cardIds: null,
+    cardIds: winterCardIds,
   },
 ];
 

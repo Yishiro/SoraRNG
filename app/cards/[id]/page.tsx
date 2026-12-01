@@ -5,6 +5,7 @@ import { rates, rarities, holoRate } from '../../../src/game/config';
 import GameCard from '../../../src/components/game-card';
 import CardSales from '../../../src/components/card-sales';
 import { getCardLegend } from '../../../src/game/card-legends';
+import { isStandardCardId, standardCards } from '../../../src/game/event-cards';
 export const dynamic = 'force-dynamic';
 export default async function CardPage({
   params,
@@ -15,10 +16,13 @@ export default async function CardPage({
   const cards = await catalog();
   const card = cards.find((c) => c.id === id);
   if (!card) notFound();
-  const probability =
-    rates[rarities.indexOf(card.rarity)] /
-    100 /
-    cards.filter((c) => c.rarity === card.rarity).length;
+  // Carte de base : taux du booster standard sur les 150 cartes ; carte
+  // d'hiver : taux du Booster hivernal (calculés par le catalogue).
+  const probability = isStandardCardId(card.id)
+    ? rates[rarities.indexOf(card.rarity)] /
+      100 /
+      standardCards(cards).filter((c) => c.rarity === card.rarity).length
+    : Number(card.taux_modele_pct);
   return (
     <main style={{ maxWidth: 850, padding: '60px 25px' }}>
       <Link className="text-link" href="/collection">

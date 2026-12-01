@@ -1,5 +1,6 @@
 import type { Player } from './core';
 import { discoveryIds } from './collection';
+import { isStandardCardId } from './event-cards';
 export const missionDefinitions = [
   {
     id: 'first',
@@ -94,7 +95,7 @@ export function missionStatus(
       : m.id;
     const value =
       m.metric === 'discoveries'
-        ? discoveryIds(player).size
+        ? [...discoveryIds(player)].filter(isStandardCardId).length
         : m.cycle === 'daily'
           ? counts.daily
           : m.cycle === 'weekly'

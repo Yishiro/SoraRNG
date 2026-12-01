@@ -8,9 +8,23 @@ import {
   type CardAsset,
 } from '../../src/game/assets';
 import GameCard from '../../src/components/game-card';
+import { winterCards } from '../../src/game/event-cards';
 test('chaque carte possède une identité correspondante dans le manifeste', () => {
-  expect(manifest).toHaveLength(150);
-  expect(new Set(manifest.map((a) => a.id)).size).toBe(150);
+  // 150 cartes de base + 39 cartes d'hiver (catalogue d'événement).
+  expect(manifest).toHaveLength(150 + winterCards.length);
+  expect(new Set(manifest.map((a) => a.id)).size).toBe(
+    150 + winterCards.length,
+  );
+  for (const c of winterCards) {
+    const a = manifest.find((x) => x.id === c.id);
+    expect(a).toMatchObject({
+      name: c.name,
+      version: c.version,
+      origin: c.origin,
+    });
+    expect(a?.rightsStatus).toBe('awaiting_permission');
+    expect(getCardAsset(c.id)?.localPath).toBe(`/assets/cards/${c.id}.webp`);
+  }
   for (const c of source.cards) {
     const a = manifest.find((x) => x.id === c.id);
     expect(a).toMatchObject({

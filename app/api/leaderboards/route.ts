@@ -31,7 +31,8 @@ export async function GET() {
         `SELECT id,name,
            jsonb_array_length(state->'copies') AS collection,
            (SELECT count(*) FROM jsonb_array_elements(state->'copies') c WHERE c->>'holo'='true')::int AS holos,
-           jsonb_array_length(COALESCE(state->'discoveries','[]'::jsonb)) AS codex,
+           (SELECT count(*) FROM jsonb_array_elements_text(COALESCE(state->'discoveries','[]'::jsonb)) d
+             WHERE NOT (d ~ '^KH-[0-9]{3}$' AND substring(d from 4)::int BETWEEN 151 AND 189))::int AS codex,
            (state->>'summons')::int AS summons
          FROM "Player" WHERE ${visible}`,
       ),

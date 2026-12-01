@@ -6311,5 +6311,1253 @@
       "requestedAt": "2026-10-29T09:12:20.389Z"
     },
     "publishedFileSha256": "564c336c27f5441e197da01cfb454907233e80c43ab4c73ae3c2fcdfd93a72e8"
+  },
+  {
+    "id": "KH-151",
+    "name": "Lutin de Noël",
+    "version": "Atelier du Père Noël",
+    "origin": "KH2",
+    "sourceUrl": "https://www.khwiki.com/File:Christmas_Elf_(Male)_KHII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/7/7e/Christmas_Elf_%28Male%29_KHII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-151.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-151.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:23.504Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Christmas Elf (Male) KHII.png",
+      "metadata": {
+        "width": 440,
+        "height": 972,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "5eed0d80e4d636261caa4e8dbc79399d1044fca91f3348fb55c88e7e7176415c",
+    "publishedFileSha256": "4c2f0946ac287f5358581e5929bcbea98bb5135d789883daec119cbeaffa6d35"
+  },
+  {
+    "id": "KH-152",
+    "name": "Lutine de Noël",
+    "version": "Atelier du Père Noël",
+    "origin": "KH2",
+    "sourceUrl": "https://www.khwiki.com/File:Christmas_Elf_(Female)_KHII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/5/5d/Christmas_Elf_%28Female%29_KHII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-152.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-152.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:23.641Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Christmas Elf (Female) KHII.png",
+      "metadata": {
+        "width": 336,
+        "height": 932,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "900e1b29c75eae0addc737353d58c76857002c0d824eb0b2438efd6373595d7f",
+    "publishedFileSha256": "3ec542ab05bfef2a4e5612cc38d579a1ed6d613b7a0556fc74ee8cc7c93f90e2"
+  },
+  {
+    "id": "KH-153",
+    "name": "Sans-cœur Soldat de plomb",
+    "version": "Ville de Noël",
+    "origin": "KH2",
+    "sourceUrl": "https://www.khwiki.com/File:Toy_Soldier_HT_KHII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/c/c4/Toy_Soldier_HT_KHII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-153.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-153.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:24.494Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Toy Soldier HT KHII.png",
+      "metadata": {
+        "width": 582,
+        "height": 799,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "ebddc07be8b660d4085e9662db0926aa91e6ff3836edd5165e1d498005c8a761",
+    "publishedFileSha256": "11d9518f942468109e2c19e34869562dedbee1a12cba906219df8a69ebbc347e"
+  },
+  {
+    "id": "KH-154",
+    "name": "Chien en pain d’épices",
+    "version": "Esprit de Noël",
+    "origin": "KHUX",
+    "sourceUrl": "https://www.khwiki.com/File:Gingerbread_Dog_(Spirit)_KHUX.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/1/1b/Gingerbread_Dog_%28Spirit%29_KHUX.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-154.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-154.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:32.439Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Gingerbread Dog (Spirit) KHUX.png",
+      "metadata": {
+        "width": 358,
+        "height": 353,
+        "credit": "KHInsider"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "17644b7d759135452a873be8dcd108cbabf6403005f7ef552f7eb5bbd64121d3",
+    "publishedFileSha256": "0c9b246dd2fdc2f37cda15c4f3e98c75f06782d7da04c4dc5b6d93fb5c504623"
+  },
+  {
+    "id": "KH-155",
+    "name": "Chat en pain d’épices",
+    "version": "Esprit de Noël",
+    "origin": "KHUX",
+    "sourceUrl": "https://www.khwiki.com/File:Gingerbread_Cat_(Spirit)_KHUX.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/5/5d/Gingerbread_Cat_%28Spirit%29_KHUX.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-155.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-155.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:32.763Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Gingerbread Cat (Spirit) KHUX.png",
+      "metadata": {
+        "width": 299,
+        "height": 311,
+        "credit": "KHInsider"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "1fa493a0afd7bc0858a03e41b7008f924d2eed781203dfa94bee941f7990a1fa",
+    "publishedFileSha256": "e6aca06fe6849179739e5702de4b26024881ab548275226368b904b720702c7e"
+  },
+  {
+    "id": "KH-156",
+    "name": "Sans-cœur Cube glacé",
+    "version": "Classique",
+    "origin": "358/2 Days",
+    "sourceUrl": "https://www.khwiki.com/File:Icy_Cube_KHD.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/7/73/Icy_Cube_KHD.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-156.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-156.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:26.827Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Icy Cube KHD.png",
+      "metadata": {
+        "width": 283,
+        "height": 336,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "3b05b471e5056b287d349ad6139989ecc2f8af2c3f24bd33031f947e2141a29d",
+    "publishedFileSha256": "f55e4ec8d09ac83803813c5007adcdb1ea3fa1fe025a4e9857a13a16ea1e3e17"
+  },
+  {
+    "id": "KH-157",
+    "name": "Sans-cœur Cristal neigeux",
+    "version": "Classique",
+    "origin": "358/2 Days",
+    "sourceUrl": "https://www.khwiki.com/File:Snowy_Crystal_KHD.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/b/b8/Snowy_Crystal_KHD.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-157.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-157.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:26.976Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Snowy Crystal KHD.png",
+      "metadata": {
+        "width": 353,
+        "height": 420,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "1da8b3b14a9dea2347e1b4519900920efe47f87bc51580f8a8317507299199b0",
+    "publishedFileSha256": "95ac0564218848a278bf415a61e3f721758ef166ee50232e015b8f938da2472b"
+  },
+  {
+    "id": "KH-158",
+    "name": "Sora",
+    "version": "Ville de Noël",
+    "origin": "KH2FM",
+    "sourceUrl": "https://www.khwiki.com/File:Sora_CT_KHIIFM.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/a/af/Sora_CT_KHIIFM.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-158.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-158.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:20.099Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Sora CT KHIIFM.png",
+      "metadata": {
+        "width": 465,
+        "height": 752,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "ecb90f0545d25998cba610a300111eef7984cdd921894880e5acff67f7a49585",
+    "publishedFileSha256": "10af672eb6731c8d7eb8f7f99b0242152278c4825fd4565a07f0a653ecfb4d60"
+  },
+  {
+    "id": "KH-159",
+    "name": "Donald",
+    "version": "Ville de Noël",
+    "origin": "KH2FM",
+    "sourceUrl": "https://www.khwiki.com/File:Donald_Duck_CT_KHIIFM.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/5/5f/Donald_Duck_CT_KHIIFM.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-159.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-159.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:22.068Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Donald Duck CT KHIIFM.png",
+      "metadata": {
+        "width": 617,
+        "height": 818,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "6cafcf1bf4400d8d759f94463fed3734e35a43b1725dac259b14b027779c52c2",
+    "publishedFileSha256": "8378bd18402e8aa88c8fdba56ed88b986e8e05d767623d4cb2c26603daac006d"
+  },
+  {
+    "id": "KH-160",
+    "name": "Dingo",
+    "version": "Ville de Noël",
+    "origin": "KH2FM",
+    "sourceUrl": "https://www.khwiki.com/File:Goofy_CT_KHIIFM.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/7/7e/Goofy_CT_KHIIFM.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-160.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-160.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:22.464Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Goofy CT KHIIFM.png",
+      "metadata": {
+        "width": 486,
+        "height": 988,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "17a320ed522afc967c65b25ef8308aa209fb9d4152013aa15be177043f140d7c",
+    "publishedFileSha256": "c2c4bbee239dd25908a8bbeb442884bc5a7befa16f642053784ffffc66d7712c"
+  },
+  {
+    "id": "KH-161",
+    "name": "Rennes du Père Noël",
+    "version": "Attelage du traîneau",
+    "origin": "KH2",
+    "sourceUrl": "https://www.khwiki.com/File:Santa's_Reindeer_KHII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/5/5e/Santa%27s_Reindeer_KHII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-161.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-161.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:23.888Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Santa's Reindeer KHII.png",
+      "metadata": {
+        "width": 612,
+        "height": 936,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "466940342b07b2f52557c19d250c5792ba0093e035bc4f3567da67a257200d2a",
+    "publishedFileSha256": "6b0e6f17861bbc69eddd6f3f4635f6d1963f9ad0fb60acd7120060808dae913d"
+  },
+  {
+    "id": "KH-162",
+    "name": "Rennes squelettes",
+    "version": "Traîneau de Jack",
+    "origin": "KH2",
+    "sourceUrl": "https://www.khwiki.com/File:Reindeer_KHII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/4/43/Reindeer_KHII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-162.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-162.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:24.032Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Reindeer KHII.png",
+      "metadata": {
+        "width": 1493,
+        "height": 901,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "c9878ffb0623c75a05733d39dac8a7f11d2dea146727d21349703189a0a7887c",
+    "publishedFileSha256": "c0045c7b5fcae5a38fabe6381e4a51ee9c8988de0008187cab68b64af95cc013"
+  },
+  {
+    "id": "KH-163",
+    "name": "Am, Stram et Gram",
+    "version": "Farceurs de la Ville d’Halloween",
+    "origin": "KH2",
+    "sourceUrl": "https://www.khwiki.com/File:Lock%2C_Shock%2C_and_Barrel_KHII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/b/bb/Lock%2C_Shock%2C_and_Barrel_KHII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-163.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-163.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:24.205Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Lock, Shock, and Barrel KHII.png",
+      "metadata": {
+        "width": 1532,
+        "height": 1666,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "4e630f9f63300c0c9d1bbe831e9d7d05e99ab580e880381fc7df75b917a88e1a",
+    "publishedFileSha256": "dea40abfac1a8ad57727910e6faa6562a090540c390f0be1e3fb6f260f10832e"
+  },
+  {
+    "id": "KH-164",
+    "name": "Grand bonhomme de neige",
+    "version": "Fête d’hiver",
+    "origin": "KHX",
+    "sourceUrl": "https://www.khwiki.com/File:Large_Snowman_KHX.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/a/a4/Large_Snowman_KHX.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-164.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-164.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:31.871Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Large Snowman KHX.png",
+      "metadata": {
+        "width": 818,
+        "height": 862,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "c13958ea527bd5916711a50f88b53d6031e02eddadb8f28dc8274e615097444f",
+    "publishedFileSha256": "3098078a97e9bf2b351d9e8af20fbdd1e351ad4c3abe82310de2d9946a2e2586"
+  },
+  {
+    "id": "KH-165",
+    "name": "Olaf",
+    "version": "Arendelle",
+    "origin": "KH3",
+    "sourceUrl": "https://www.khwiki.com/File:Olaf_KHIII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/9/9a/Olaf_KHIII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-165.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-165.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:33.983Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Olaf KHIII.png",
+      "metadata": {
+        "width": 2328,
+        "height": 3432,
+        "credit": "Cropped by Sign from KHInsider"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "35b8cb139e7a4f1c09381036ceb55894520c2df0de995f2cb0de01f0b93a3c8a",
+    "publishedFileSha256": "4aa63703e03b44e348fb1308ca7506d594fd230cd9c57e6bc754b6aac444714a"
+  },
+  {
+    "id": "KH-166",
+    "name": "Anna",
+    "version": "Arendelle",
+    "origin": "KH3",
+    "sourceUrl": "https://www.khwiki.com/File:Anna_KHIII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/2/20/Anna_KHIII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-166.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-166.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:33.739Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Anna KHIII.png",
+      "metadata": {
+        "width": 2753,
+        "height": 5075,
+        "credit": "Cropped by Sign from KHInsider"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "fadb59d941a1b7f4c2e5d545f34bf5421fe58b0dcc1da12bf4c59715cb7cd570",
+    "publishedFileSha256": "e41469f415dba08e8a13d10188bb19c70b79429bdfba98e65603bdf7e6444300"
+  },
+  {
+    "id": "KH-167",
+    "name": "Jack Skellington",
+    "version": "Père Noël d’Halloween",
+    "origin": "KH2",
+    "sourceUrl": "https://www.khwiki.com/File:Jack_Skellington_(Santa_outfit)_KHII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/b/ba/Jack_Skellington_%28Santa_outfit%29_KHII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-167.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-167.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:22.640Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Jack Skellington (Santa outfit) KHII.png",
+      "metadata": {
+        "width": 724,
+        "height": 932,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "c6e2d5ad63e7cf9cd329a224a943116a0ac82d699abe23f6984db95ec347ca5b",
+    "publishedFileSha256": "3063e9e0d8cc4213ad9d17e9a2f68d50ad6b19de5a067273c55151b1372e7ad7"
+  },
+  {
+    "id": "KH-168",
+    "name": "Père Noël",
+    "version": "Ville de Noël",
+    "origin": "KH2",
+    "sourceUrl": "https://www.khwiki.com/File:Santa_Claus_KHII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/4/43/Santa_Claus_KHII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-168.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-168.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:23.096Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Santa Claus KHII.png",
+      "metadata": {
+        "width": 794,
+        "height": 911,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "c6f3a96c50412c6533dbdcc475b853855db6ca812f3bc5a2c6c5c7c06f8a9ccf",
+    "publishedFileSha256": "abca9fd8519f61eb69566da987bb71f5fac2ce23132e6752fd9cacafe58900b6"
+  },
+  {
+    "id": "KH-169",
+    "name": "L’Expérience",
+    "version": "Boss de la Ville de Noël",
+    "origin": "KH2",
+    "sourceUrl": "https://www.khwiki.com/File:The_Experiment_KHII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/9/93/The_Experiment_KHII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-169.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-169.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:24.345Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "The Experiment KHII.png",
+      "metadata": {
+        "width": 628,
+        "height": 818,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "30a89605aebb9610b03ef7b25feeccf0a81d7e61480120036efff351f298f4be",
+    "publishedFileSha256": "5dd7981bf7f9faaeb17a62587158cad6e06e60f353fc551c703d1884d01fc69b"
+  },
+  {
+    "id": "KH-170",
+    "name": "Guimauve",
+    "version": "Gardien de glace",
+    "origin": "KH3",
+    "sourceUrl": "https://www.khwiki.com/File:Marshmallow_KHIII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/f/f3/Marshmallow_KHIII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-170.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-170.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:34.259Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Marshmallow KHIII.png",
+      "metadata": {
+        "width": 1189,
+        "height": 631,
+        "credit": "Cropped by Sign from KHInsider"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "b3e70848c54130066fb976a5ab5c2c7c925152ce0d82bf29148d36dafc892edb",
+    "publishedFileSha256": "93a664ee93b97df101cc1e679ede1ac7e7f2d9a80c252cde0d98f341845f4288"
+  },
+  {
+    "id": "KH-171",
+    "name": "Sac à cadeaux",
+    "version": "Événement de Noël 2014",
+    "origin": "KHX",
+    "sourceUrl": "https://www.khwiki.com/File:Bag_O'_Gifts_KHX.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/2/2d/Bag_O%27_Gifts_KHX.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-171.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-171.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:26.258Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Bag O' Gifts KHX.png",
+      "metadata": {
+        "width": 954,
+        "height": 962,
+        "credit": "game rip"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "5e8a8d50914acd4faa7f4388eb5a2966fd248d7c3e72b2fd33e812be93c27475",
+    "publishedFileSha256": "ecf471260a2ac43818eb77310d81f4a0fcf9f00b52a66a7e94731f7c4448e063"
+  },
+  {
+    "id": "KH-172",
+    "name": "Bête de glace",
+    "version": "Événement de Noël",
+    "origin": "KHUX",
+    "sourceUrl": "https://www.khwiki.com/File:Icy_Beast_KHUX.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/8/8b/Icy_Beast_KHUX.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-172.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-172.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:26.520Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Icy Beast KHUX.png",
+      "metadata": {
+        "width": 494,
+        "height": 448,
+        "credit": "Cropped screenshot by Sign from KHInsider"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "7755a0c45afb9f6ca03b75d25131726d216f2371dbe39ece969f7929717f4fac",
+    "publishedFileSha256": "2354485b4d079a1f3f1a0fde1cd9babe981ad73a007f6b13877e1dec1db553c2"
+  },
+  {
+    "id": "KH-173",
+    "name": "Renne enragé",
+    "version": "Événement de Noël 2014",
+    "origin": "KHX",
+    "sourceUrl": "https://www.khwiki.com/File:Raging_Reindeer_KHX.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/f/f6/Raging_Reindeer_KHX.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-173.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-173.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:26.117Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Raging Reindeer KHX.png",
+      "metadata": {
+        "width": 620,
+        "height": 645,
+        "credit": "game rip"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "56292159cc0298122015495f46d1e6352a1d49e93944f19d4a2591f46374c9c8",
+    "publishedFileSha256": "d8e998e0a88103ad233ec25b92830594e872069d78e3128350cabf921d71a7b2"
+  },
+  {
+    "id": "KH-174",
+    "name": "Elsa",
+    "version": "Robe de couronnement",
+    "origin": "KH3",
+    "sourceUrl": "https://www.khwiki.com/File:Elsa_(Coronation_Dress)_KHIII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/7/7d/Elsa_%28Coronation_Dress%29_KHIII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-174.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-174.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:33.081Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Elsa (Coronation Dress) KHIII.png",
+      "metadata": {
+        "width": 561,
+        "height": 650,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "cf74613b56bd15a29aaffd9a78a406ad378558d2f376edc10360c749defc693a",
+    "publishedFileSha256": "c1f6300b3f0368b41586e95c3fb290d7e01275728a7324d3882c5e4459020936"
+  },
+  {
+    "id": "KH-175",
+    "name": "Citrouille décisive",
+    "version": "Keyblade emblématique",
+    "origin": "KH2",
+    "sourceUrl": "https://www.khwiki.com/File:Decisive_Pumpkin_KHII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/0/0d/Decisive_Pumpkin_KHII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-175.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-175.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:24.641Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Decisive Pumpkin KHII.png",
+      "metadata": {
+        "width": 633,
+        "height": 700,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "17636877e912dfa5364ab02acc581099411acbd5d6f962125ebfeae4b00a3c44",
+    "publishedFileSha256": "7763a54063692b64078c21c15e74dded8871b203baa13e402c4f780cf37388a8"
+  },
+  {
+    "id": "KH-176",
+    "name": "Serpent de givre",
+    "version": "Illustration Ultimania",
+    "origin": "KH3",
+    "sourceUrl": "https://www.khwiki.com/File:Frost_Serpent_KHIII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/9/9a/Frost_Serpent_KHIII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-176.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-176.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:34.667Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Frost Serpent KHIII.png",
+      "metadata": {
+        "width": 622,
+        "height": 509,
+        "credit": "Cropped by Sign from KHInsider"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "5d040fe47964e00617671d3434e229484c726a19cda0f6223fb5f03ac38d2f72",
+    "publishedFileSha256": "01a48f936680e0d567fe220f96675aae9160b66efefcc6853b51fe0dd4fc909c"
+  },
+  {
+    "id": "KH-177",
+    "name": "Sora",
+    "version": "Forme Vaillance de Noël",
+    "origin": "KH2FM",
+    "sourceUrl": "https://www.khwiki.com/File:Sora_(Valor_Form)_CT_KHIIFM.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/b/b9/Sora_%28Valor_Form%29_CT_KHIIFM.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-177.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-177.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:20.243Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Sora (Valor Form) CT KHIIFM.png",
+      "metadata": {
+        "width": 348,
+        "height": 811,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "9a7ad051ae97af3ad133d933b116afdd4c3ee4a7a75db585383f34217241818b",
+    "publishedFileSha256": "da1b971c4fc3526b8df18f682117992c30c084f2ec99fc206b84f7e8575f3704"
+  },
+  {
+    "id": "KH-178",
+    "name": "Sora",
+    "version": "Forme Sagesse de Noël",
+    "origin": "KH2FM",
+    "sourceUrl": "https://www.khwiki.com/File:Sora_(Wisdom_Form)_CT_KHIIFM.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/4/4b/Sora_%28Wisdom_Form%29_CT_KHIIFM.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-178.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-178.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:20.391Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Sora (Wisdom Form) CT KHIIFM.png",
+      "metadata": {
+        "width": 475,
+        "height": 762,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "5299e41ba731f80c1900ece4d40c9ccad5d23f9af0e7c5dba26605e82995d089",
+    "publishedFileSha256": "13ac24c6c943d63665d53a1969828b65acd2571998aff124051473a4b09ed77a"
+  },
+  {
+    "id": "KH-179",
+    "name": "Sora",
+    "version": "Forme Maîtrise de Noël",
+    "origin": "KH2FM",
+    "sourceUrl": "https://www.khwiki.com/File:Sora_(Master_Form)_CT_KHIIFM.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/d/df/Sora_%28Master_Form%29_CT_KHIIFM.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-179.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-179.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:20.586Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Sora (Master Form) CT KHIIFM.png",
+      "metadata": {
+        "width": 380,
+        "height": 802,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "99349b1cb31da7ec2b127c282c1c0cde74a37f82a6ff2edd20e501faffc8f048",
+    "publishedFileSha256": "33a1d62691363ea9e2a9b0956afdd812b28b59f3ecd972ae3d31baffe95556da"
+  },
+  {
+    "id": "KH-180",
+    "name": "Sora",
+    "version": "Forme Limite de Noël",
+    "origin": "KH2FM",
+    "sourceUrl": "https://www.khwiki.com/File:Sora_(Limit_Form)_CT_KHIIFM.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/e/e8/Sora_%28Limit_Form%29_CT_KHIIFM.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-180.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-180.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:21.239Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Sora (Limit Form) CT KHIIFM.png",
+      "metadata": {
+        "width": 554,
+        "height": 860,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "dbf9eb7d93deb1c6f37ae4bc892f93629763aace66fa5454c34713e45f341103",
+    "publishedFileSha256": "4527f20395b26ae1d848a944de0869ca4c462b1bbcae6dae13b29ca2bc88d426"
+  },
+  {
+    "id": "KH-181",
+    "name": "Elsa",
+    "version": "Reine des neiges",
+    "origin": "KH3",
+    "sourceUrl": "https://www.khwiki.com/File:Elsa_KHIII.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/4/4f/Elsa_KHIII.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-181.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-181.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:32.942Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Elsa KHIII.png",
+      "metadata": {
+        "width": 828,
+        "height": 789,
+        "credit": "Cropped by Sign from KHInsider"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "29b3c477b9bc0ee84a108a29714a9ada0de732d7e3692640a8a955bcea839310",
+    "publishedFileSha256": "d8b26d8f08f69e2f022ce8df8b398e2f5e109c125aa708c69046a362aa2763e0"
+  },
+  {
+    "id": "KH-182",
+    "name": "Serpent de givre",
+    "version": "Boss d’Arendelle",
+    "origin": "KH3",
+    "sourceUrl": "https://www.khwiki.com/File:Frost_Serpent_(Art).png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/f/f7/Frost_Serpent_%28Art%29.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-182.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-182.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:34.408Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Frost Serpent (Art).png",
+      "metadata": {
+        "width": 636,
+        "height": 765,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "df946e29f8560cef1ca01a79795192dd2165a9f05ac9171e040bfd1f8702c6d6",
+    "publishedFileSha256": "797bd85225263439b93b1c2457cc7be2bd27a0b9fd71d268adc6b8332ff18386"
+  },
+  {
+    "id": "KH-183",
+    "name": "Traîneau des fêtes",
+    "version": "Boss de raid de Noël",
+    "origin": "KHUX",
+    "sourceUrl": "https://www.khwiki.com/File:Holiday_Sleigh_KHUX.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/a/a9/Holiday_Sleigh_KHUX.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-183.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-183.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:50:31.719Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Holiday Sleigh KHUX.png",
+      "metadata": {
+        "width": 719,
+        "height": 762,
+        "credit": "Cropped screenshot by Sign from KHInsider"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "3274b6c09368eda116146ec391122293d43fde77a9da611f4a8bd995333b7909",
+    "publishedFileSha256": "f34351bdd52f8493698973776a10c840fd12c00a5caaf7a0bac7fd66822748f2"
+  },
+  {
+    "id": "KH-184",
+    "name": "Roxas",
+    "version": "Père Noël",
+    "origin": "KHUX",
+    "sourceUrl": "https://www.khwiki.com/File:Toon_Santa_Roxas_7%E2%98%85_KHUX.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/5/54/Toon_Santa_Roxas_7%E2%98%85_KHUX.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-184.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-184.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:25.970Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Toon Santa Roxas 7★ KHUX.png",
+      "metadata": {
+        "width": 500,
+        "height": 519,
+        "credit": "KHUX Wiki"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "adc002f2e23470a074c4ce49d39930e2cf73bcbfc384b1a4e8d80f5d73e96238",
+    "publishedFileSha256": "6adea88ac5c9abb939309fce0b6cdbd08e46e45afe8c116ade669db24cc867c0"
+  },
+  {
+    "id": "KH-185",
+    "name": "Sora",
+    "version": "Forme ultime de Noël",
+    "origin": "KH2FM",
+    "sourceUrl": "https://www.khwiki.com/File:Sora_(Final_Form)_CT_KHIIFM.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/3/3a/Sora_%28Final_Form%29_CT_KHIIFM.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-185.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-185.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:21.558Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Sora (Final Form) CT KHIIFM.png",
+      "metadata": {
+        "width": 555,
+        "height": 798,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "ef26158dd9f92d9e49cc2e2fbe1ced5543dfd738173900c827d99a220e5be6d6",
+    "publishedFileSha256": "f51bd729f4cec3edfbef14076cfee2e366143d8633395f54c0c4726698e0c132"
+  },
+  {
+    "id": "KH-186",
+    "name": "Sora",
+    "version": "Anti-forme de Noël",
+    "origin": "KH2FM",
+    "sourceUrl": "https://www.khwiki.com/File:Sora_(Antiform)_CT_KHIIFM.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/3/3d/Sora_%28Antiform%29_CT_KHIIFM.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-186.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-186.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:21.920Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Sora (Antiform) CT KHIIFM.png",
+      "metadata": {
+        "width": 751,
+        "height": 459,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "8062d4231e36171a49aed1d595dd270eb26a4b98000d99f8b98ae79ba9e5a0cc",
+    "publishedFileSha256": "f57690e7cb2d7df8e15939c3a523563857557d5a1810b6f3ad45bc841f0586d3"
+  },
+  {
+    "id": "KH-187",
+    "name": "Sora",
+    "version": "Père Noël illustré",
+    "origin": "KHUX",
+    "sourceUrl": "https://www.khwiki.com/File:Illustrated_Santa_Sora_7%E2%98%85_KHUX.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/5/5f/Illustrated_Santa_Sora_7%E2%98%85_KHUX.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-187.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-187.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:25.756Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Illustrated Santa Sora 7★ KHUX.png",
+      "metadata": {
+        "width": 509,
+        "height": 538,
+        "credit": "KHUX wiki"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "6ee73566a663518d713a54d2af578203e385ecfea6e165365abc8a4994700b88",
+    "publishedFileSha256": "ee50eb0e7d91601d95aff9f0929fd528a834c0bc062577ed8b9759a49956eef1"
+  },
+  {
+    "id": "KH-188",
+    "name": "Sora",
+    "version": "Père Noël",
+    "origin": "KH",
+    "sourceUrl": "https://www.khwiki.com/File:Sora_(Santa)_(Art).png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/5/5c/Sora_%28Santa%29_%28Art%29.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-188.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-188.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:24.841Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Sora (Santa) (Art).png",
+      "metadata": {
+        "width": 650,
+        "height": 990,
+        "credit": null
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "cfb88324f3dafc822968b77d56d6b6606aa304cab6990e2e002188f19de448ac",
+    "publishedFileSha256": "e003cb08c58f7989a31645c4a61d6c94a87ea19ce53f2321aeff0d05ab39e52e"
+  },
+  {
+    "id": "KH-189",
+    "name": "Sora",
+    "version": "Nuit de Noël",
+    "origin": "CoM",
+    "sourceUrl": "https://www.khwiki.com/File:Sora_(Santa)_(Wallpaper)_KHCOM.png",
+    "imageReferenceUrl": "https://kh.wiki.gallery/images/7/71/Sora_%28Santa%29_%28Wallpaper%29_KHCOM.png",
+    "knownRightsHolder": "Disney / Square Enix et éventuels autres ayants droit ; auteur individuel non confirmé",
+    "rightsStatus": "awaiting_permission",
+    "rightsEvidenceUrl": "https://www.khwiki.com/KHWiki:Copyrights",
+    "aiStatus": "not_verified_reference_only",
+    "localPath": "/assets/cards/KH-189.webp",
+    "thumbnailPath": "/assets/cards/thumbnails/KH-189.webp",
+    "validationStatus": "reference_only_version_review_required",
+    "retrievedAt": "2026-12-01T06:46:25.323Z",
+    "matchNotes": "Visuel choisi par le propriétaire pour le Booster hivernal 2026 ; aucune autorisation de publication établie.",
+    "research": {
+      "targetFile": "Sora (Santa) (Wallpaper) KHCOM.png",
+      "metadata": {
+        "width": 1280,
+        "height": 1024,
+        "credit": "https://web.archive.org/web/20040930235255/http://www.square-enix.co.jp/games/gba/khcom/"
+      }
+    },
+    "ownerPublication": {
+      "status": "owner_requested_rights_unverified",
+      "scope": "public_site",
+      "requestedAt": "2026-12-01T07:05:08.371Z"
+    },
+    "sourceSha256": "ec8ca6f597c3782d2b72d9bd55e842cdfcedc4ee6ea7b816af953738d9c0c12d",
+    "publishedFileSha256": "4f7e690fb4d79a24a70aa72b92cf43eed01f68d7f237b36c90c591530b6bddeb"
   }
 ]

@@ -2,6 +2,7 @@
 // à la connexion du site (next-auth), pour que le bot exécute exactement les
 // mêmes transactions (verrou du joueur, clé d'idempotence, journal d'audit).
 import { liveCatalog } from '../game/catalog';
+import { eventCatalog, standardCards } from '../game/event-cards';
 import type { Pool, PoolClient } from 'pg';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -50,10 +51,15 @@ import { walletAuditContext } from './wallet-audit';
 import { draw, requireFunds, type Card, type Player } from '../game/core';
 
 export async function catalog(db: Pool | PoolClient = pool): Promise<Card[]> {
-  return liveCatalog(
+  const base = liveCatalog(
     (await db.query('SELECT cards FROM "Catalogue" WHERE id=$1', ['standard']))
       .rows[0]?.cards ?? [],
   );
+  // Les cartes d'hiver ne s'ajoutent qu'une fois le catalogue de base importé.
+  const winter = themedBoosters.find((b) => b.id === 'hiver-2026')!;
+  return base.length
+    ? [...base, ...eventCatalog(winter.rates, winter.holoRate)]
+    : base;
 }
 export async function snapshot(id: string) {
   const player = (
@@ -121,7 +127,8 @@ export async function mutate(
     if (kind === 'daily') {
       result = claimBonus(p, 'daily', now);
     } else if (kind === 'summon') {
-      if (cards.length !== 150)
+      const standard = standardCards(cards);
+      if (standard.length !== 150)
         throw new Error(
           'Le catalogue officiel de 150 cartes doit être importé',
         );
@@ -149,9 +156,10 @@ export async function mutate(
       const odds = themed
         ? themedOdds(themed, p.boost, now)
         : summonOdds(p.boost, now);
+      // Booster standard : les 150 cartes de base seulement (taux inchangés).
       const pool = themed?.cardIds
         ? cards.filter((c) => themed.cardIds!.includes(c.id))
-        : cards;
+        : standard;
       const copies = Array.from({ length: count }, () => ({
         ...draw(pool, undefined, odds),
         id: randomUUID(),

@@ -37,7 +37,11 @@ test('summon requires login and rates are transparent', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: 'Ouvrir mon sachet' }),
   ).toBeDisabled();
-  await page.getByRole('button', { name: /10 boosters/ }).click();
+  // Le Booster hivernal (décembre) a aussi un bouton « 10 boosters ».
+  await page
+    .getByRole('button', { name: /10 boosters/ })
+    .first()
+    .click();
   await expect(
     page.getByRole('button', { name: 'Ouvrir mes 10 boosters' }),
   ).toBeDisabled();
@@ -82,10 +86,13 @@ test('real catalogue and card details are available', async ({
   const response = await request.get('/api/catalog');
   expect(response.ok()).toBeTruthy();
   const catalog = await response.json();
-  expect(catalog.cards).toHaveLength(150);
+  // 150 cartes de base + 39 cartes d'hiver (catalogue d'événement à part).
+  expect(catalog.cards).toHaveLength(189);
   expect(new Set(catalog.cards.map((c: { id: string }) => c.id)).size).toBe(
-    150,
+    189,
   );
+  // Les probabilités standard ne portent que sur les 150 cartes de base.
+  expect(catalog.probabilities).toHaveLength(150);
   expect(catalog.holoRate).toBe(0.004);
   expect(
     catalog.probabilities.reduce(

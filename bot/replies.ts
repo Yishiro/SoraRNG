@@ -6,6 +6,7 @@ import {
   MessageFlags,
 } from 'discord.js';
 import { z } from 'zod';
+import { isStandardCardId } from '../src/game/event-cards';
 export function replyVisibility(command: string) {
   return command === 'collection'
     ? {}
@@ -134,7 +135,7 @@ export async function botReply(
       },
       {
         name: command === 'profile' ? 'Codex' : 'Modèles présents',
-        value: `${command === 'profile' ? new Set(state.discoveries ?? state.copies.map((copy) => copy.cardId)).size : models} / 150`,
+        value: `${command === 'profile' ? [...new Set(state.discoveries ?? state.copies.map((copy) => copy.cardId))].filter(isStandardCardId).length : models} / 150`,
         inline: true,
       },
       {

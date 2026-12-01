@@ -40,7 +40,11 @@ test('physical packs open saved results once and fit mobile', async ({
   });
   await page.goto('/summon');
   await expect(page.locator('.pack-side,.pack-ring,.pack-halo')).toHaveCount(0);
-  await page.getByRole('button', { name: /10 boosters/ }).click();
+  // Le Booster hivernal (décembre) a aussi un bouton « 10 boosters ».
+  await page
+    .getByRole('button', { name: /10 boosters/ })
+    .first()
+    .click();
   await expect(page.locator('.pack-main .booster-count')).toContainText(
     '5 CARTES',
   );

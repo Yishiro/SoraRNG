@@ -1,3 +1,4 @@
+import { isStandardCardId } from './event-cards';
 // Récompenses de collection : une seule fois par palier de modèles découverts.
 import type { Player } from './core';
 
@@ -13,10 +14,12 @@ export const codexClaimKey = (id: string) => `codex-reward:${id}`;
 export function discoveredCount(
   player: Pick<Player, 'discoveries' | 'copies'>,
 ) {
-  return new Set([
-    ...(player.discoveries ?? []),
-    ...player.copies.map((copy) => copy.cardId),
-  ]).size;
+  return [
+    ...new Set([
+      ...(player.discoveries ?? []),
+      ...player.copies.map((copy) => copy.cardId),
+    ]),
+  ].filter(isStandardCardId).length;
 }
 
 export function codexRewardStatus(player: Player) {

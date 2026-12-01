@@ -1,3 +1,4 @@
+import { isStandardCardId } from './event-cards';
 // Succès : insignes calculés depuis la collection, sans récompense en Munny.
 import type { Card, Player } from './core';
 import { worlds } from './worlds';
@@ -15,10 +16,11 @@ export type Achievement = {
 export function achievements(player: Player, cards: Card[]): Achievement[] {
   const byId = new Map(cards.map((card) => [card.id, card]));
   const owned = player.copies;
-  const discovered = new Set([
-    ...(player.discoveries ?? []),
-    ...owned.map((copy) => copy.cardId),
-  ]);
+  const discovered = new Set(
+    [...(player.discoveries ?? []), ...owned.map((copy) => copy.cardId)].filter(
+      isStandardCardId,
+    ),
+  );
   const ownedRarity = (rarity: string) =>
     owned.filter((copy) => byId.get(copy.cardId)?.rarity === rarity).length;
   const holos = owned.filter((copy) => copy.holo).length;
