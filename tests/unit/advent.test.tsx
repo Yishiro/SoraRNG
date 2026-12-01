@@ -15,7 +15,7 @@ describe('cadeaux de Noël', () => {
   it('reste réservé à l’équipe : 23 cadeaux et un grand cadeau, le plus gros', () => {
     expect(advent.public).toBe(false);
     expect(advent.rewards).toHaveLength(24);
-    expect(adventTotal.munny).toBeGreaterThan(0);
+    expect(adventTotal).toEqual({ munny: 70_000, tickets: 16, fragments: 250 });
     const grand = advent.rewards[grandGift - 1];
     for (const r of advent.rewards.slice(0, 23)) {
       expect(grand.munny).toBeGreaterThan(r.munny);
