@@ -16,6 +16,8 @@ import type { Player } from '../src/game/core';
 import type { QuestStatus } from '../src/game/quests';
 import { streakRewards, streakStatus } from '../src/game/streak';
 import { guildClaimKey, guildRules } from '../src/game/community';
+import { adventStatus, grandGift } from '../src/game/advent-calendar-state';
+import type { AdventClaim } from '../src/game/advent';
 import {
   seasonId,
   seasonLabel,
@@ -38,6 +40,7 @@ export const progressionCommands = new Set([
   'guilde',
   'saison',
   'leaderboard',
+  'cadeau',
 ]);
 const color = 0x8d8e95;
 const allowedMentions = { parse: [] as never[] };
@@ -159,6 +162,77 @@ async function streakReply(deps: ProgressionDeps, id: string, key: string) {
         )
         .setFooter({
           text: 'Un jour manqué fait repartir au jour 1 · heure de Paris',
+        }),
+    ],
+    allowedMentions,
+  };
+}
+
+// Cadeau du calendrier de l'Avent tiré au hasard parmi ceux que le joueur
+// peut ouvrir : un cadeau du sapin si un est dû, sinon le grand cadeau du 24.
+export function pickAdventGift(
+  status: ReturnType<typeof adventStatus>,
+  random: () => number = Math.random,
+): number | null {
+  if (status.available > 0) {
+    const closed = status.regular.filter((g) => !g.opened);
+    if (closed.length) return closed[Math.floor(random() * closed.length)].gift;
+  }
+  return status.grand.claimable ? grandGift : null;
+}
+
+export function adventUnavailable(status: ReturnType<typeof adventStatus>) {
+  if (status.closed)
+    return 'Les cadeaux de Noël sont terminés. Rendez-vous l’an prochain !';
+  if (status.reached === 0)
+    return 'Le calendrier de l’Avent s’ouvre le 1er décembre.';
+  if (status.openedRegular >= 23 && status.grand.opened)
+    return 'Vous avez ouvert tous les cadeaux. Joyeux Noël !';
+  if (status.openedRegular >= 23)
+    return 'Tous les cadeaux du sapin sont ouverts : le grand cadeau s’ouvre le 24 décembre.';
+  return 'Cadeau du jour déjà ouvert : revenez demain pour en ouvrir un autre.';
+}
+
+async function adventReply(
+  deps: ProgressionDeps,
+  id: string,
+  key: string,
+  site: string,
+) {
+  const snap = await playerState(deps, id);
+  if (!snap) return noProfile;
+  const gift = pickAdventGift(adventStatus(snap.state, Date.now()));
+  if (gift === null)
+    return {
+      content: `${adventUnavailable(adventStatus(snap.state, Date.now()))}\n${new URL('/advent', site).href}`,
+      allowedMentions,
+    };
+  const result = (await deps.play.mutate(id, key, 'advent', {
+    gift,
+  })) as AdventClaim;
+  const after = await playerState(deps, id);
+  const left = after ? adventStatus(after.state, Date.now()) : null;
+  const lines = [
+    result.munny ? `💰 **${fmt(result.munny)}** Munny` : '',
+    result.tickets
+      ? `🎟️ **${result.tickets}** ticket${result.tickets > 1 ? 's' : ''}`
+      : '',
+    result.fragments ? `💎 **${fmt(result.fragments)}** fragments` : '',
+  ].filter(Boolean);
+  return {
+    embeds: [
+      new EmbedBuilder()
+        .setColor(0xb8202f)
+        .setTitle(
+          result.gift === grandGift
+            ? '🎄 Le grand cadeau est ouvert : Joyeux Noël !'
+            : `🎁 Cadeau n°${result.gift} ouvert !`,
+        )
+        .setDescription(lines.join('\n'))
+        .setFooter({
+          text: left
+            ? `${left.openedTotal}/24 cadeaux ouverts${left.available ? ` · encore ${left.available} à ouvrir` : ''}`
+            : 'Calendrier de l’Avent',
         }),
     ],
     allowedMentions,
@@ -338,6 +412,8 @@ export async function handleProgression(
       reply = snap ? questReply(snap.quests, cycle) : noProfile;
     } else if (command.commandName === 'serie')
       reply = await streakReply(deps, id, `discord:${command.id}`);
+    else if (command.commandName === 'cadeau')
+      reply = await adventReply(deps, id, `discord:${command.id}`, site);
     else if (command.commandName === 'guilde')
       reply = await guildReply(deps, id, site);
     else reply = await seasonReply(deps, id);

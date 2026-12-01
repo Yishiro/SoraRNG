@@ -244,6 +244,9 @@ const progression = [
     .setName('serie')
     .setDescription('Réclamer la récompense de votre série de connexion'),
   new SlashCommandBuilder()
+    .setName('cadeau')
+    .setDescription('Ouvrir un cadeau au hasard du calendrier de l’Avent'),
+  new SlashCommandBuilder()
     .setName('guilde')
     .setDescription('Progression hebdomadaire de votre guilde'),
   new SlashCommandBuilder()
