@@ -2,8 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Gem, Lock, Snowflake, Ticket } from 'lucide-react';
 import type { Player } from '../game/core';
-import { adventStatus, grandGift } from '../game/advent-calendar-state';
+import {
+  adventKey,
+  adventStatus,
+  adventYear,
+  grandGift,
+} from '../game/advent-calendar-state';
 import type { AdventClaim } from '../game/advent';
+import AdventEffects from './advent-effects';
 
 // Deux amas autour du tapis. Les coordonnées suivent la profondeur du sol.
 const spots: [number, number, number, number][] = [
@@ -105,7 +111,40 @@ export default function AdventCalendar({
   onDismiss: () => void;
 }) {
   const [opening, setOpening] = useState<number | null>(null);
+  // Mouvement au hasard : de temps en temps, un coffre fermé frémit ou
+  // soulève son couvercle (désactivé si l'appareil réduit les animations).
+  const [idle, setIdle] = useState<{ gift: number; kind: string } | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const closedGifts = (player?.claimed ?? []).join(',');
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    const claimedKeys = new Set(closedGifts.split(','));
+    const candidates = Array.from(
+      { length: grandGift },
+      (_, i) => i + 1,
+    ).filter((g) => !claimedKeys.has(adventKey(adventYear, g)));
+    let timer: ReturnType<typeof setTimeout>;
+    const next = (delay: number) => {
+      timer = setTimeout(() => {
+        if (candidates.length && !document.hidden) {
+          const gift =
+            candidates[Math.floor(Math.random() * candidates.length)];
+          setIdle({
+            gift,
+            kind: Math.random() < 0.35 ? 'idle-peek' : 'idle-wiggle',
+          });
+          setTimeout(() => setIdle(null), 1500);
+        }
+        next(900 + Math.random() * 2200);
+      }, delay);
+    };
+    next(1200);
+    return () => clearTimeout(timer);
+  }, [closedGifts]);
   useEffect(() => {
     if (reward) closeRef.current?.focus();
   }, [reward]);
@@ -142,6 +181,7 @@ export default function AdventCalendar({
     <>
       <section className="advent-room" aria-labelledby="advent-title">
         <div className="advent-scene">
+          <AdventEffects />
           <div className="advent-day-badge">
             <small>Jour</small>
             <strong>{status.day || '—'}</strong>
@@ -167,7 +207,10 @@ export default function AdventCalendar({
             const [x, y, s, tilt] = spots[i];
             const can =
               Boolean(player) && !g.opened && status.available > 0 && !busy;
-            const state = opening === g.gift ? 'shaking' : can ? 'ready' : '';
+            const state = [
+              opening === g.gift ? 'shaking' : can ? 'ready' : '',
+              !g.opened && idle?.gift === g.gift ? idle.kind : '',
+            ].join(' ');
             return (
               <li
                 key={g.gift}
@@ -212,7 +255,7 @@ export default function AdventCalendar({
                 n={grandGift}
                 grand
                 claimed={status.grand.opened}
-                state={grandState}
+                state={`${grandState} ${!status.grand.opened && idle?.gift === grandGift ? idle.kind : ''}`}
               />
               <span className="grand-label">
                 {status.grand.opened ? (
