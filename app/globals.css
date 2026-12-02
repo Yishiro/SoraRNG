@@ -9347,3 +9347,89 @@ a.workshop-chip {
     animation: none;
   }
 }
+
+/* Calendrier sur mobile : scène plus haute, en-tête discret, grille régulière. */
+@media (max-width: 760px) {
+  /* Scène en 4:3, cadrée sur la cheminée et le sapin. */
+  .advent-scene {
+    aspect-ratio: 4 / 3;
+    background-position: 72% center;
+    background-size: auto 100%;
+  }
+  /* Les effets suivent exactement ce cadrage (image 16:9 à 100 % de haut). */
+  .adv-fx {
+    inset: 0 auto auto;
+    top: 0;
+    left: calc((100% - 133.333%) * 0.72);
+    width: 133.333%;
+    height: 100%;
+  }
+  .advent-day-badge {
+    left: 10px;
+    width: 40px;
+    min-width: 0;
+    padding: 5px 2px 10px;
+  }
+  .advent-day-badge small {
+    font-size: 8px;
+  }
+  .advent-day-badge strong {
+    font-size: 20px;
+  }
+  .advent-banner {
+    top: 8px;
+    padding: 4px 10px;
+  }
+  .advent-banner h2 {
+    font-size: 13px;
+  }
+  .advent-banner small,
+  .advent-emblem {
+    display: none;
+  }
+  .advent-counter {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+    padding: 2px 8px;
+    font-size: 10px;
+  }
+  /* Grille : même hauteur pour chaque paquet, place pour les nœuds. */
+  .advent-gifts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 24px 8px;
+    padding: 26px 14px 20px;
+  }
+  .advent-gift {
+    display: grid;
+    height: clamp(58px, 16cqw, 104px);
+    place-items: end center;
+  }
+  .advent-gift button {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    place-items: end center;
+  }
+  .advent-gift .gift-art {
+    width: auto;
+    max-width: 100%;
+    height: clamp(46px, 13cqw, 84px);
+  }
+  .grand-spot {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(52%, 190px);
+    height: auto;
+    margin-top: 16px;
+  }
+  .grand-spot button {
+    height: auto;
+  }
+  .grand-spot .gift-art {
+    width: 100%;
+    height: auto;
+  }
+}
