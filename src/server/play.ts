@@ -4,7 +4,7 @@
 import { liveCatalog } from '../game/catalog';
 import { eventCatalog, standardCards } from '../game/event-cards';
 import type { Pool, PoolClient } from 'pg';
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { claimBonus, assertWallet } from '../game/finance';
 import { pool } from './postgres';
@@ -24,6 +24,9 @@ import {
 } from '../game/themed-boosters';
 import { claimStreak } from '../game/streak';
 import { openAdventGift } from '../game/advent';
+import { addPotions, drinkPotion, rollPotions } from '../game/potions';
+import { boughtToday, marketOffers } from '../game/black-market';
+import { parisDay } from '../game/streak';
 import { codexClaimKey, codexRewardStatus } from '../game/codex-rewards';
 import {
   communityAction,
@@ -169,6 +172,9 @@ export async function mutate(
         favorite: false,
       }));
       p.copies.push(...copies);
+      // Potion bonus : 5 % de chance par booster, en plus des 5 cartes.
+      const potions = rollPotions(boosters, randomInt);
+      addPotions(p, potions);
       p.discoveries = [
         ...new Set([...(p.discoveries ?? []), ...copies.map((c) => c.cardId)]),
       ];
@@ -190,6 +196,7 @@ export async function mutate(
         boosterCount: boosters,
         cardsPerBooster: economy.cardsPerBooster,
         rateVersion: `${themed?.id ?? 'standard-v2'}${odds.active ? `-${odds.active.kind}` : ''}`,
+        potions,
         ...(themed ? { booster: themed.id } : {}),
         catalogueVersion: version,
         rates: odds.rates,
@@ -324,6 +331,41 @@ export async function mutate(
       };
     } else if (kind === 'streak') {
       result = { success: true, ...claimStreak(p, now) };
+    } else if (kind === 'potion') {
+      result = { success: true, ...drinkPotion(p, payload.kind, now) };
+    } else if (kind === 'market') {
+      const day = parisDay(now);
+      const offer = marketOffers(day, cards).find(
+        (o) => o.slot === payload.slot,
+      );
+      if (!offer || payload.day !== day)
+        throw new Error(
+          'Cette offre n’est plus en vente : le marché a changé.',
+        );
+      const bought = boughtToday(p.market, day);
+      if (bought.has(offer.slot))
+        throw new Error('Offre déjà achetée aujourd’hui.');
+      requireFunds(p, offer.price);
+      if (offer.type === 'card') {
+        const copy = {
+          id: randomUUID(),
+          cardId: offer.cardId,
+          holo: offer.holo,
+          level: 1,
+          awakening: 0,
+          locked: false,
+          favorite: false,
+        };
+        p.copies.push(copy);
+        p.discoveries = [...new Set([...(p.discoveries ?? []), copy.cardId])];
+        if (copy.holo)
+          p.holoDiscoveries = [
+            ...new Set([...(p.holoDiscoveries ?? []), copy.cardId]),
+          ];
+      } else if (offer.type === 'fragments') p.fragments += offer.amount;
+      else addPotions(p, [offer.kind]);
+      p.market = { day, bought: [...bought, offer.slot] };
+      result = { success: true, offer };
     } else if (kind === 'advent') {
       result = {
         success: true,

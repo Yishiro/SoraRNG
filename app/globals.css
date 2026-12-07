@@ -9433,3 +9433,82 @@ a.workshop-chip {
     height: auto;
   }
 }
+
+/* Marché noir : étal du jour. */
+.black-market {
+  border-color: #6b4a8a66;
+  background: linear-gradient(180deg, #1b1424, #141017);
+}
+.black-market .section-title small {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--muted);
+}
+.black-market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.black-market-offer {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: center;
+  padding: 12px;
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  background: #ffffff06;
+  text-align: center;
+}
+.black-market-offer .game-card {
+  width: 100%;
+  max-width: 150px;
+}
+.black-market-offer strong {
+  font-size: 14px;
+}
+.black-market-offer small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.black-market-offer button {
+  width: 100%;
+  margin-top: auto;
+}
+.black-market-offer.holo {
+  border-color: #c9a2ff88;
+  box-shadow: 0 0 18px #c9a2ff33;
+}
+.black-market-offer.bought {
+  opacity: 0.55;
+}
+.black-market-icon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  margin: 16px 0 6px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff0d;
+  font-size: 30px;
+}
+.potion-drink {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.ranking-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ranking li.podium strong {
+  color: #e9c46a;
+}
+@media (max-width: 760px) {
+  .black-market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -35,6 +35,8 @@ const labels: Record<string, string> = {
   streak: 'Série de connexion',
   'codex-reward': 'Palier du Codex',
   advent: 'Calendrier de l’Avent',
+  potion: 'Potion de chance',
+  market: 'Marché noir',
   'arena.reward': 'Récompense d’arène',
 };
 

@@ -20,10 +20,18 @@ type Board = {
   collection: Row[];
   holos: Row[];
   codex: Row[];
+  drops?: {
+    start: string;
+    end: string;
+    standard: { id: string; name: string; points: number; cards: number }[];
+    winter: { id: string; name: string; points: number; cards: number }[];
+  };
 };
-type Tab = 'season' | 'collection' | 'holos' | 'codex';
+type Tab = 'season' | 'drops' | 'winter' | 'collection' | 'holos' | 'codex';
 const tabs: [Tab, string, string][] = [
   ['season', 'Saison', 'points'],
+  ['drops', 'Drops boosters', 'points'],
+  ['winter', 'Drops hivernal', 'points'],
   ['collection', 'Collection', 'exemplaires'],
   ['holos', 'Holographiques', 'holos'],
   ['codex', 'Codex', 'modèles'],
@@ -62,7 +70,19 @@ export default function Leaderboards({ playerId }: { playerId?: string }) {
           value: s.points,
           reward: board.season.rewards[i],
         }))
-      : board[tab];
+      : tab === 'drops' || tab === 'winter'
+        ? (board.drops?.[tab === 'drops' ? 'standard' : 'winter'] ?? []).map(
+            (d) => ({ id: d.id, name: d.name, value: d.points }),
+          )
+        : board[tab];
+  const dropTab = tab === 'drops' || tab === 'winter';
+  const dropEnd = board.drops
+    ? new Date(Date.parse(board.drops.end) - 1).toLocaleDateString('fr-FR', {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'Europe/Paris',
+      })
+    : '';
   const unit = tabs.find(([t]) => t === tab)![2];
   return (
     <>
@@ -112,16 +132,30 @@ export default function Leaderboards({ playerId }: { playerId?: string }) {
             </button>
           ))}
         </div>
+        {dropTab && (
+          <p className="ranking-note">
+            Total des points des cartes tirées dans les{' '}
+            {tab === 'drops' ? 'boosters normaux' : 'Boosters hivernaux'} du 1er
+            décembre au {dropEnd} : Commun 1 · Rare 2 · Épique 4 · Légendaire 10
+            · Mythique 25 · Secret 60, holographique ×2.{' '}
+            <strong>Le top 3 sera récompensé à la fin de la période.</strong>
+          </p>
+        )}
         {rows.length ? (
           <ol className="ranking">
             {rows.map((row, i) => (
-              <li key={row.id} className={row.id === playerId ? 'me' : ''}>
+              <li
+                key={row.id}
+                className={`${row.id === playerId ? 'me' : ''} ${dropTab && i < 3 ? 'podium' : ''}`}
+              >
                 <span className="ranking-place">{i + 1}</span>
                 <Link href={`/profile/${row.id}`}>{row.name}</Link>
                 <small>
                   {row.reward
                     ? `+${row.reward.toLocaleString('fr-FR')} Munny`
-                    : ''}
+                    : dropTab && i < 3
+                      ? '🏆 Récompense de fin de période'
+                      : ''}
                 </small>
                 <strong>
                   {row.value.toLocaleString('fr-FR')} {unit}
@@ -133,7 +167,9 @@ export default function Leaderboards({ playerId }: { playerId?: string }) {
           <p>
             {tab === 'season'
               ? 'Personne n’a encore marqué de points ce mois-ci.'
-              : 'Aucun joueur classé pour le moment.'}
+              : dropTab
+                ? 'Aucun booster ouvert sur la période pour l’instant.'
+                : 'Aucun joueur classé pour le moment.'}
           </p>
         )}
       </section>

@@ -11,6 +11,9 @@ import {
   seasonRewards,
 } from '../../../src/game/seasons';
 
+import { dropStandings } from '../../../src/server/drop-ranking';
+import { dropRanking } from '../../../src/game/drop-ranking';
+
 export const dynamic = 'force-dynamic';
 
 const visible = `COALESCE(state#>>'{moderation,suspended}','false')<>'true'`;
@@ -24,19 +27,22 @@ export async function GET() {
     const now = new Date();
     await settleSeasons(pool, cards, now);
     const season = seasonId(now);
-    const [standings, previous, collection] = await Promise.all([
-      seasonStandings(pool, season, cards),
-      lastSettlement(pool),
-      pool.query(
-        `SELECT id,name,
+    const [standings, previous, collection, dropStandard, dropWinter] =
+      await Promise.all([
+        seasonStandings(pool, season, cards),
+        lastSettlement(pool),
+        pool.query(
+          `SELECT id,name,
            jsonb_array_length(state->'copies') AS collection,
            (SELECT count(*) FROM jsonb_array_elements(state->'copies') c WHERE c->>'holo'='true')::int AS holos,
            (SELECT count(*) FROM jsonb_array_elements_text(COALESCE(state->'discoveries','[]'::jsonb)) d
              WHERE NOT (d ~ '^KH-[0-9]{3}$' AND substring(d from 4)::int BETWEEN 151 AND 189))::int AS codex,
            (state->>'summons')::int AS summons
          FROM "Player" WHERE ${visible}`,
-      ),
-    ]);
+        ),
+        dropStandings(pool, cards, 'standard'),
+        dropStandings(pool, cards, 'winter'),
+      ]);
     const rows = collection.rows as {
       id: string;
       name: string;
@@ -74,6 +80,12 @@ export async function GET() {
       collection: top('collection'),
       holos: top('holos'),
       codex: top('codex'),
+      drops: {
+        start: dropRanking.start,
+        end: dropRanking.end,
+        standard: dropStandard,
+        winter: dropWinter,
+      },
     };
     cached = { at: Date.now(), body };
     return Response.json(body);

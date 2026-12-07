@@ -32,6 +32,7 @@
     "test:community": "tsx --env-file=.env scripts/test-community.ts",
     "test:arena": "tsx --env-file=.env scripts/test-arena.ts",
     "test:advent": "tsx --env-file=.env scripts/test-advent.ts",
+    "test:market": "tsx --env-file=.env scripts/test-market.ts",
     "test:admin": "tsx --env-file=.env scripts/test-admin-integration.ts",
     "auth:check": "tsx scripts/check-auth-config.ts",
     "typecheck": "tsc --noEmit",

@@ -33,6 +33,8 @@ export type Player = {
   wishlist?: string[];
   showcase?: string[];
   boost?: import('./boosts').Boost;
+  potions?: import('./potions').Potions;
+  market?: import('./black-market').MarketState;
   streak?: import('./streak').Streak;
   titles?: string[];
   finance?: import('./finance').FinanceState;

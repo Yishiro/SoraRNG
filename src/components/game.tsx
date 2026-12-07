@@ -43,6 +43,7 @@ import WorldBook from './world-book';
 import ShowcaseEditor from './showcase-editor';
 import Trades from './trades';
 import BoostShop from './boost-shop';
+import BlackMarket from './black-market';
 import { summonOdds } from '../game/boosts';
 import AuctionMarket from './auction-market';
 import AuctionListing from './auction-listing';
@@ -380,6 +381,10 @@ export default function Game({ section }: { section: string }) {
             : 'gold',
         );
         setReveal(result.copies);
+        if (Array.isArray(result.potions) && result.potions.length)
+          setMessage(
+            `Bonus : ${result.potions.length > 1 ? `${result.potions.length} potions trouvées` : 'une potion trouvée'} dans vos boosters ! Buvez-la depuis la Boutique.`,
+          );
       } else if (request.path === '/api/economy') {
         setMessage(
           request.kind === 'bonus'
@@ -1126,6 +1131,16 @@ export default function Game({ section }: { section: string }) {
               busy={busy}
               now={now}
               onBuy={(kind) => void act('shop', { item: `boost-${kind}` })}
+              onDrink={(kind) => void act('potion', { kind })}
+            />
+          )}
+          {section === 'shop' && (
+            <BlackMarket
+              player={player}
+              cards={cards}
+              now={now}
+              busy={busy}
+              onBuy={(slot, day) => void act('market', { slot, day })}
             />
           )}
           {section === 'missions' && player && (
