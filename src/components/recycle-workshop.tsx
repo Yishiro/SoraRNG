@@ -1,4 +1,5 @@
 'use client';
+import ItemIcon from './item-icon';
 import { useEffect, useMemo, useState } from 'react';
 import { Recycle } from 'lucide-react';
 import type { Card, Player } from '../game/core';
@@ -99,7 +100,8 @@ export default function RecycleWorkshop({
         <span>
           {count} exemplaire{count > 1 ? 's' : ''} ·{' '}
           <strong>
-            +{(count * economy.recycleFragments).toLocaleString('fr-FR')}{' '}
+            <ItemIcon kind="fragment" /> +
+            {(count * economy.recycleFragments).toLocaleString('fr-FR')}{' '}
             fragments
           </strong>
         </span>

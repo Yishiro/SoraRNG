@@ -1,4 +1,5 @@
 'use client';
+import ItemIcon from './item-icon';
 import { useEffect, useState } from 'react';
 import {
   Gem,
@@ -78,8 +79,7 @@ export default function CopyWorkshop({
             <Gem size={14} aria-hidden="true" /> {fmt(player.munny)} Munny
           </span>
           <span>
-            <Sparkles size={14} aria-hidden="true" /> {fmt(player.fragments)}{' '}
-            fragments
+            <ItemIcon kind="fragment" /> {fmt(player.fragments)} fragments
           </span>
         </div>
         <div className="workshop-toggles">

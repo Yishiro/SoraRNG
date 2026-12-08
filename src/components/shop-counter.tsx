@@ -1,4 +1,5 @@
-import { Gem, Sparkles } from 'lucide-react';
+import ItemIcon from './item-icon';
+import { Sparkles } from 'lucide-react';
 import type { Player } from '../game/core';
 import { economy } from '../game/config';
 
@@ -34,7 +35,7 @@ export default function ShopCounter({
           disabled={!player || busy || player.munny < economy.fragmentPackCost}
           onClick={() => onBuy('fragments')}
         >
-          <Gem />
+          <ItemIcon kind="fragment" size={48} />
           <strong>{economy.fragmentPack} fragments</strong>
           <span>Pour monter le niveau de vos exemplaires.</span>
           <small>

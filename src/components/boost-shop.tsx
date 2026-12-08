@@ -1,5 +1,5 @@
+import ItemIcon from './item-icon';
 import Link from 'next/link';
-import { Clover, Sparkle } from 'lucide-react';
 import type { Player } from '../game/core';
 import { boosts, summonOdds, type BoostKind } from '../game/boosts';
 import { potionCount } from '../game/potions';
@@ -36,13 +36,12 @@ export default function BoostShop({
       <div className="shop-grid">
         {(['rare', 'holo'] as const).map((kind) => {
           const boost = boosts[kind];
-          const Icon = kind === 'rare' ? Clover : Sparkle;
           return (
             <div
               className={`purchase boost-tile${active?.kind === kind ? ' active' : ''}`}
               key={kind}
             >
-              <Icon aria-hidden="true" />
+              <ItemIcon kind={kind} size={48} />
               <strong>{boost.name}</strong>
               <span>{boost.description}</span>
               <button
@@ -65,7 +64,7 @@ export default function BoostShop({
                   }
                   onClick={() => onDrink(kind)}
                 >
-                  🧪 Boire une potion ({potionCount(player, kind)} en stock)
+                  Boire une potion ({potionCount(player, kind)} en stock)
                 </button>
               )}
             </div>

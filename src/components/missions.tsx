@@ -1,4 +1,5 @@
 'use client';
+import ItemIcon from './item-icon';
 import { Crown, Sparkles } from 'lucide-react';
 import type { MissionStatus } from '../game/missions';
 import { missionDefinitions } from '../game/missions';
@@ -46,7 +47,8 @@ export default function Missions({
           <h3>Récompense quotidienne</h3>
           <p>
             {economy.dailyMunny.toLocaleString('fr-FR')} Munny et{' '}
-            {economy.dailyFragments} fragments
+            <ItemIcon kind="fragment" size={16} /> {economy.dailyFragments}{' '}
+            fragments
           </p>
         </div>
         <button
@@ -85,7 +87,12 @@ export default function Missions({
               : 'invocations'}{' '}
             · {def.munny.toLocaleString('fr-FR')} Munny
             {def.tickets ? ` · ${def.tickets} ticket` : ''}
-            {def.fragments ? ` · ${def.fragments} fragments` : ''}
+            {def.fragments > 0 && (
+              <>
+                {' · '}
+                <ItemIcon kind="fragment" size={16} /> {def.fragments} fragments
+              </>
+            )}
           </p>
           <progress
             aria-label={`${def.name} progression`}

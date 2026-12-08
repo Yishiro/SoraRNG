@@ -1,6 +1,7 @@
 'use client';
+import ItemIcon from './item-icon';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Gem, Lock, Snowflake, Ticket } from 'lucide-react';
+import { Check, Lock, Snowflake, Ticket } from 'lucide-react';
 import type { Player } from '../game/core';
 import {
   adventKey,
@@ -325,7 +326,7 @@ export default function AdventCalendar({
               )}
               {reward.fragments > 0 && (
                 <li>
-                  <Gem size={16} aria-hidden="true" />
+                  <ItemIcon kind="fragment" />
                   <strong>{reward.fragments}</strong> fragments
                 </li>
               )}
