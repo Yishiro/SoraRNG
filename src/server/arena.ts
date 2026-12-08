@@ -6,6 +6,7 @@ import type { Pool, PoolClient } from 'pg';
 import type { Card, Player } from '../game/core';
 import { assertWallet } from '../game/finance';
 import { parisDay } from '../game/streak';
+import { rankable } from './ranking-visibility';
 import {
   activeFighter,
   buildFighter,
@@ -493,7 +494,7 @@ export async function arenaOverview(playerId: string, now = Date.now()) {
     await pool.query(
       `SELECT t.league,t."playerId" AS id,p.name,r.rating,r.wins,r.losses
          FROM "PvpTeam" t JOIN "PvpRating" r ON r."playerId"=t."playerId" JOIN "Player" p ON p.id=t."playerId"
-        WHERE COALESCE(p.state#>>'{moderation,suspended}','false')<>'true'
+        WHERE ${rankable('p')}
         ORDER BY r.rating DESC,r.wins DESC,t."playerId" LIMIT 400`,
     )
   ).rows;
@@ -541,7 +542,7 @@ export async function arenaStandings(db: Db, month: string) {
     await db.query(
       `SELECT t.league,r."playerId" AS id,p.name,r.rating
          FROM "PvpRating" r JOIN "PvpTeam" t ON t."playerId"=r."playerId" JOIN "Player" p ON p.id=r."playerId"
-        WHERE COALESCE(p.state#>>'{moderation,suspended}','false')<>'true'
+        WHERE ${rankable('p')}
           AND (SELECT count(*) FROM "PvpBattle" b WHERE b.status='finished'
                  AND (b."attackerId"=r."playerId" OR b."defenderId"=r."playerId")
                  AND b."updatedAt">=$1 AND b."updatedAt"<$2) >= $3

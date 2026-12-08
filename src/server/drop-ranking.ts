@@ -3,6 +3,7 @@
 import type { Pool, PoolClient } from 'pg';
 import type { Card } from '../game/core';
 import { dropPoints, dropRanking } from '../game/drop-ranking';
+import { rankable } from './ranking-visibility';
 
 export type DropRow = {
   id: string;
@@ -32,7 +33,7 @@ export async function dropStandings(
         AND o.request->>'mode'=ANY($1::text[])
         AND ($2::text IS NULL OR o.request->>'booster'=$2)
         AND o."createdAt">=$3 AND o."createdAt"<$4
-        AND COALESCE(p.state#>>'{moderation,suspended}','false')<>'true'
+        AND ${rankable('p')}
       GROUP BY 1,2,3,4`,
     [
       modes,

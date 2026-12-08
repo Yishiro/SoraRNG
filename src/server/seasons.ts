@@ -13,6 +13,7 @@ import {
   type Standing,
 } from '../game/seasons';
 import { walletAuditContext } from './wallet-audit';
+import { rankable } from './ranking-visibility';
 import type { ActivityRow } from '../game/quests';
 
 type Db = Pool | PoolClient;
@@ -28,7 +29,7 @@ export async function seasonStandings(
        FROM "Player" p
        LEFT JOIN "Operation" o ON o."playerId"=p.id AND o."createdAt">=$1 AND o."createdAt"<$2
          AND o.kind IN ('summon','quest','fuse','awaken')
-      WHERE COALESCE(p.state#>>'{moderation,suspended}','false')<>'true'`,
+      WHERE ${rankable('p')}`,
     [start, end],
   );
   const players = new Map<

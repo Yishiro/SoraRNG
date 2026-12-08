@@ -14,11 +14,11 @@ import {
 import { dropStandings } from '../../../src/server/drop-ranking';
 import { dropRanking } from '../../../src/game/drop-ranking';
 import { visiblePlayers } from '../../../src/server/rankings';
+import { rankable } from '../../../src/server/ranking-visibility';
 import { rankWealth, rankWinterCollection } from '../../../src/game/rankings';
 
 export const dynamic = 'force-dynamic';
 
-const visible = `COALESCE(state#>>'{moderation,suspended}','false')<>'true'`;
 let cached: { at: number; body: unknown } | undefined;
 
 export async function GET() {
@@ -40,7 +40,7 @@ export async function GET() {
            (SELECT count(*) FROM jsonb_array_elements_text(COALESCE(state->'discoveries','[]'::jsonb)) d
              WHERE NOT (d ~ '^KH-[0-9]{3}$' AND substring(d from 4)::int BETWEEN 151 AND 189))::int AS codex,
            (state->>'summons')::int AS summons
-         FROM "Player" WHERE ${visible}`,
+         FROM "Player" WHERE ${rankable()}`,
         ),
         dropStandings(pool, cards, 'standard'),
         dropStandings(pool, cards, 'winter'),
