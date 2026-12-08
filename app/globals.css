@@ -9445,56 +9445,94 @@ a.workshop-chip {
   align-items: center;
   color: var(--muted);
 }
-.black-market-grid {
+.black-market-heading {
+  margin: 18px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Cartes du jour : trois cartes au même format, côte à côte. */
+.black-market-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 12px;
-  margin: 14px 0 0;
+  grid-template-columns: repeat(3, minmax(0, 210px));
+  gap: 14px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.black-market-offer {
+.black-market-card {
   display: grid;
-  gap: 6px;
-  align-content: start;
-  justify-items: center;
-  padding: 12px;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  padding: 10px;
   border: 1px solid #ffffff14;
   border-radius: 12px;
   background: #ffffff06;
+}
+.black-market-card .game-card {
+  width: 100%;
+}
+.black-market-card-info {
+  display: grid;
+  gap: 2px;
   text-align: center;
 }
-.black-market-offer .game-card {
-  width: 100%;
-  max-width: 150px;
-}
-.black-market-offer strong {
+.black-market-card-info strong {
   font-size: 14px;
 }
-.black-market-offer small {
+.black-market-card-info small,
+.black-market-supply-info small {
   color: var(--muted);
   font-size: 12px;
 }
-.black-market-offer button {
-  width: 100%;
-  margin-top: auto;
+.black-market-card button,
+.black-market-supply button {
+  white-space: nowrap;
 }
-.black-market-offer.holo {
+.black-market-card.holo {
   border-color: #c9a2ff88;
   box-shadow: 0 0 18px #c9a2ff33;
 }
-.black-market-offer.bought {
+.black-market-card.bought,
+.black-market-supply.bought {
   opacity: 0.55;
+}
+/* Fournitures : lignes compactes, icône, description et prix. */
+.black-market-supplies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.black-market-supply {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  background: #ffffff06;
+}
+.black-market-supply-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.black-market-supply-info strong {
+  font-size: 14px;
 }
 .black-market-icon {
   display: grid;
-  width: 64px;
-  height: 64px;
-  margin: 16px 0 6px;
+  width: 52px;
+  height: 52px;
   place-items: center;
   border-radius: 50%;
   background: #ffffff0d;
-  font-size: 30px;
 }
 .potion-drink {
   margin-top: 4px;
@@ -9508,7 +9546,29 @@ a.workshop-chip {
   color: #e9c46a;
 }
 @media (max-width: 760px) {
-  .black-market-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Mobile : bandeau qu'on fait défiler, une carte bien lisible à la fois. */
+  .black-market-cards {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(200px, 64%);
+    grid-auto-flow: column;
+    gap: 10px;
+    margin-inline: -4px;
+    padding: 2px 4px 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
   }
+  .black-market-card {
+    scroll-snap-align: center;
+  }
+  .black-market-supplies {
+    grid-template-columns: 1fr;
+  }
+}
+
+.game-item-icon {
+  display: inline-block;
+  flex: none;
+  object-fit: contain;
+  vertical-align: middle;
 }

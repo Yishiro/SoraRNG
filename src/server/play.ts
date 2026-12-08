@@ -335,7 +335,7 @@ export async function mutate(
       result = { success: true, ...drinkPotion(p, payload.kind, now) };
     } else if (kind === 'market') {
       const day = parisDay(now);
-      const offer = marketOffers(day, cards).find(
+      const offer = marketOffers(day, cards, id).find(
         (o) => o.slot === payload.slot,
       );
       if (!offer || payload.day !== day)

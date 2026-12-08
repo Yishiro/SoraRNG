@@ -1,6 +1,5 @@
 // Marché noir : 6 offres renouvelées chaque jour à minuit (heure de Paris),
-// identiques pour tous les joueurs, chacune achetable une fois par joueur et
-// par jour. Prix et taux validés par le propriétaire le 7 décembre 2026.
+// différentes pour chaque joueur, chacune achetable une fois par jour. Prix et taux validés par le propriétaire le 7 décembre 2026.
 import type { BoostKind } from './boosts';
 import type { Card } from './core';
 import { isStandardCardId } from './event-cards';
@@ -20,10 +19,11 @@ export type MarketOffer =
   | { slot: number; type: 'fragments'; amount: number; price: number }
   | { slot: number; type: 'potion'; kind: BoostKind; price: number };
 
-// Aléa déterministe à partir du jour : même étal pour tout le monde.
-function seeded(day: string) {
+// Aléa déterministe à partir du jour et du joueur : chacun a son étal, et le
+// serveur retrouve exactement celui que le joueur voit.
+function seeded(day: string, playerId: string) {
   let h = 2166136261;
-  for (const ch of `marche-noir:${day}`) {
+  for (const ch of `marche-noir:${day}:${playerId}`) {
     h ^= ch.charCodeAt(0);
     h = Math.imul(h, 16777619);
   }
@@ -42,8 +42,12 @@ export function cardPrice(card: Pick<Card, 'rarity'>, holo: boolean) {
   return holo ? base * blackMarket.holoMultiplier : base;
 }
 
-export function marketOffers(day: string, cards: Card[]): MarketOffer[] {
-  const rng = seeded(day);
+export function marketOffers(
+  day: string,
+  cards: Card[],
+  playerId: string,
+): MarketOffer[] {
+  const rng = seeded(day, playerId);
   const base = cards.filter((c) => isStandardCardId(c.id));
   const rares = base.filter((c) => c.rarity === 'Rare');
   const legendaries = base.filter((c) => c.rarity === 'Légendaire');

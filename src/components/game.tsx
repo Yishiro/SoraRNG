@@ -1137,6 +1137,7 @@ export default function Game({ section }: { section: string }) {
           {section === 'shop' && (
             <BlackMarket
               player={player}
+              playerId={data?.id}
               cards={cards}
               now={now}
               busy={busy}

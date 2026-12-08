@@ -24,13 +24,15 @@ const cards = liveCatalog(
   ).cards,
 );
 const at = (iso: string) => Date.parse(iso);
+const P1 = '100000000000000001';
+const P2 = '100000000000000002';
 
 describe('marché noir', () => {
   it('6 offres par jour, identiques pour tous, renouvelées chaque jour', () => {
-    const a = marketOffers('2026-12-07', cards);
+    const a = marketOffers('2026-12-07', cards, P1);
     expect(a).toHaveLength(6);
-    expect(marketOffers('2026-12-07', cards)).toEqual(a);
-    expect(marketOffers('2026-12-08', cards)).not.toEqual(a);
+    expect(marketOffers('2026-12-07', cards, P1)).toEqual(a);
+    expect(marketOffers('2026-12-08', cards, P1)).not.toEqual(a);
     const cardOffers = a.filter((o) => o.type === 'card');
     expect(cardOffers).toHaveLength(3);
     expect(new Set(cardOffers.map((o) => o.cardId)).size).toBe(3);
@@ -43,6 +45,23 @@ describe('marché noir', () => {
     ]);
   });
 
+  it('chaque joueur a son propre étal du jour', () => {
+    const day = '2026-12-08';
+    const cardsOf = (id: string) =>
+      marketOffers(day, cards, id)
+        .filter((o) => o.type === 'card')
+        .map((o) => (o.type === 'card' ? o.cardId : ''));
+    expect(cardsOf(P1)).toEqual(cardsOf(P1));
+    expect(cardsOf(P1)).not.toEqual(cardsOf(P2));
+    // Sur 30 joueurs, les étals varient largement.
+    const stalls = new Set(
+      Array.from({ length: 30 }, (_, i) =>
+        cardsOf(`1000000000000001${i + 10}`).join(),
+      ),
+    );
+    expect(stalls.size).toBeGreaterThan(25);
+  });
+
   it('cartes Rares ou Légendaires de base, holo très rare et prix ×4', () => {
     let holo = 0;
     let legendary = 0;
@@ -51,7 +70,7 @@ describe('marché noir', () => {
       const day = new Date(Date.UTC(2027, 0, 1) + d * 86400000)
         .toISOString()
         .slice(0, 10);
-      for (const o of marketOffers(day, cards)) {
+      for (const o of marketOffers(day, cards, P1)) {
         if (o.type !== 'card') continue;
         const card = cards.find((c) => c.id === o.cardId)!;
         expect(isStandardCardId(card.id)).toBe(true);

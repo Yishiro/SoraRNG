@@ -45,7 +45,7 @@ try {
   await setState(a, { munny: 500000 });
   const cards = await catalog();
   const day = parisDay(Date.now());
-  const offers = marketOffers(day, cards);
+  const offers = marketOffers(day, cards, a);
 
   // 1. Carte du jour : achat unique, clé rejouée sans double débit.
   const cardOffer = offers.find((o) => o.type === 'card')!;
