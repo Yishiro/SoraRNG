@@ -13,6 +13,8 @@ import {
 
 import { dropStandings } from '../../../src/server/drop-ranking';
 import { dropRanking } from '../../../src/game/drop-ranking';
+import { visiblePlayers } from '../../../src/server/rankings';
+import { rankWealth, rankWinterCollection } from '../../../src/game/rankings';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +29,7 @@ export async function GET() {
     const now = new Date();
     await settleSeasons(pool, cards, now);
     const season = seasonId(now);
-    const [standings, previous, collection, dropStandard, dropWinter] =
+    const [standings, previous, collection, dropStandard, dropWinter, players] =
       await Promise.all([
         seasonStandings(pool, season, cards),
         lastSettlement(pool),
@@ -42,6 +44,7 @@ export async function GET() {
         ),
         dropStandings(pool, cards, 'standard'),
         dropStandings(pool, cards, 'winter'),
+        visiblePlayers(pool),
       ]);
     const rows = collection.rows as {
       id: string;
@@ -80,6 +83,8 @@ export async function GET() {
       collection: top('collection'),
       holos: top('holos'),
       codex: top('codex'),
+      winterCollection: rankWinterCollection(players),
+      wealth: rankWealth(players, now.getTime()),
       drops: {
         start: dropRanking.start,
         end: dropRanking.end,

@@ -247,6 +247,20 @@ const progression = [
     .setName('cadeau')
     .setDescription('Ouvrir un cadeau au hasard du calendrier de l’Avent'),
   new SlashCommandBuilder()
+    .setName('classement')
+    .setDescription('Top Munny, collection hivernale ou drops des boosters')
+    .addStringOption((option) =>
+      option
+        .setName('liste')
+        .setDescription('Top Munny par défaut')
+        .addChoices(
+          { name: 'Top Munny', value: 'munny' },
+          { name: 'Collection hivernale', value: 'hiver' },
+          { name: 'Drops du Booster hivernal', value: 'drops-hiver' },
+          { name: 'Drops des boosters normaux', value: 'drops' },
+        ),
+    ),
+  new SlashCommandBuilder()
     .setName('guilde')
     .setDescription('Progression hebdomadaire de votre guilde'),
   new SlashCommandBuilder()

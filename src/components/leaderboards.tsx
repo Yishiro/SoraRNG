@@ -20,6 +20,20 @@ type Board = {
   collection: Row[];
   holos: Row[];
   codex: Row[];
+  winterCollection?: {
+    id: string;
+    name: string;
+    value: number;
+    holos: number;
+    total: number;
+  }[];
+  wealth?: {
+    id: string;
+    name: string;
+    value: number;
+    wallet: number;
+    bank: number;
+  }[];
   drops?: {
     start: string;
     end: string;
@@ -27,11 +41,21 @@ type Board = {
     winter: { id: string; name: string; points: number; cards: number }[];
   };
 };
-type Tab = 'season' | 'drops' | 'winter' | 'collection' | 'holos' | 'codex';
+type Tab =
+  | 'season'
+  | 'drops'
+  | 'winter'
+  | 'winterCollection'
+  | 'wealth'
+  | 'collection'
+  | 'holos'
+  | 'codex';
 const tabs: [Tab, string, string][] = [
   ['season', 'Saison', 'points'],
   ['drops', 'Drops boosters', 'points'],
   ['winter', 'Drops hivernal', 'points'],
+  ['winterCollection', 'Collection hivernale', 'cartes'],
+  ['wealth', 'Top Munny', 'Munny'],
   ['collection', 'Collection', 'exemplaires'],
   ['holos', 'Holographiques', 'holos'],
   ['codex', 'Codex', 'modèles'],
@@ -62,7 +86,7 @@ export default function Leaderboards({ playerId }: { playerId?: string }) {
   }, []);
   if (error) return <p role="alert">{error}</p>;
   if (!board) return <p role="status">Chargement du classement…</p>;
-  const rows: (Row & { reward?: number })[] =
+  const rows: (Row & { reward?: number; detail?: string })[] =
     tab === 'season'
       ? board.season.standings.map((s, i) => ({
           id: s.id,
@@ -70,11 +94,27 @@ export default function Leaderboards({ playerId }: { playerId?: string }) {
           value: s.points,
           reward: board.season.rewards[i],
         }))
-      : tab === 'drops' || tab === 'winter'
-        ? (board.drops?.[tab === 'drops' ? 'standard' : 'winter'] ?? []).map(
-            (d) => ({ id: d.id, name: d.name, value: d.points }),
-          )
-        : board[tab];
+      : tab === 'winterCollection'
+        ? (board.winterCollection ?? []).map((r) => ({
+            id: r.id,
+            name: r.name,
+            value: r.value,
+            detail: `${r.value}/${r.total}${r.holos ? ` · ${r.holos} holo${r.holos > 1 ? 's' : ''}` : ''}`,
+          }))
+        : tab === 'wealth'
+          ? (board.wealth ?? []).map((r) => ({
+              id: r.id,
+              name: r.name,
+              value: r.value,
+              detail: r.bank
+                ? `${r.wallet.toLocaleString('fr-FR')} en poche · ${r.bank.toLocaleString('fr-FR')} épargnés`
+                : '',
+            }))
+          : tab === 'drops' || tab === 'winter'
+            ? (
+                board.drops?.[tab === 'drops' ? 'standard' : 'winter'] ?? []
+              ).map((d) => ({ id: d.id, name: d.name, value: d.points }))
+            : board[tab];
   const dropTab = tab === 'drops' || tab === 'winter';
   const dropEnd = board.drops
     ? new Date(Date.parse(board.drops.end) - 1).toLocaleDateString('fr-FR', {
@@ -132,6 +172,20 @@ export default function Leaderboards({ playerId }: { playerId?: string }) {
             </button>
           ))}
         </div>
+        {tab === 'winterCollection' && (
+          <p className="ranking-note">
+            Cartes d’hiver différentes découvertes (sur{' '}
+            {board.winterCollection?.[0]?.total ?? 39}), puis nombre de versions
+            holographiques en cas d’égalité. Les cartes s’obtiennent dans le
+            Booster hivernal, jusqu’au {dropEnd || '6 janvier'}.
+          </p>
+        )}
+        {tab === 'wealth' && (
+          <p className="ranking-note">
+            Fortune de chaque joueur : Munny en poche et épargne à la banque,
+            intérêts compris.
+          </p>
+        )}
         {dropTab && (
           <p className="ranking-note">
             Total des points des cartes tirées dans les{' '}
@@ -155,7 +209,7 @@ export default function Leaderboards({ playerId }: { playerId?: string }) {
                     ? `+${row.reward.toLocaleString('fr-FR')} Munny`
                     : dropTab && i < 3
                       ? '🏆 Récompense de fin de période'
-                      : ''}
+                      : (row.detail ?? '')}
                 </small>
                 <strong>
                   {row.value.toLocaleString('fr-FR')} {unit}

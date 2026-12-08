@@ -18,6 +18,9 @@ import { streakRewards, streakStatus } from '../src/game/streak';
 import { guildClaimKey, guildRules } from '../src/game/community';
 import { adventStatus, grandGift } from '../src/game/advent-calendar-state';
 import type { AdventClaim } from '../src/game/advent';
+import { rankWealth, rankWinterCollection } from '../src/game/rankings';
+import { visiblePlayers } from '../src/server/rankings';
+import { dropStandings } from '../src/server/drop-ranking';
 import {
   seasonId,
   seasonLabel,
@@ -41,6 +44,7 @@ export const progressionCommands = new Set([
   'saison',
   'leaderboard',
   'cadeau',
+  'classement',
 ]);
 const color = 0x8d8e95;
 const allowedMentions = { parse: [] as never[] };
@@ -295,6 +299,87 @@ async function guildReply(deps: ProgressionDeps, id: string, site: string) {
   };
 }
 
+// Classements à la demande : top Munny, collection hivernale, drops.
+export const rankingLists = {
+  munny: 'Top Munny',
+  hiver: 'Collection hivernale',
+  'drops-hiver': 'Drops du Booster hivernal',
+  drops: 'Drops des boosters normaux',
+} as const;
+export type RankingList = keyof typeof rankingLists;
+
+export function rankingLines(
+  rows: { id: string; name: string; text: string }[],
+  id: string,
+) {
+  const medal = ['🥇', '🥈', '🥉'];
+  const top = rows
+    .slice(0, 10)
+    .map(
+      (r, i) =>
+        `${medal[i] ?? `**${i + 1}.**`} ${escapeMarkdown(r.name)} · ${r.text}`,
+    );
+  const rank = rows.findIndex((r) => r.id === id);
+  return {
+    top,
+    mine:
+      rank >= 0
+        ? `Vous êtes **${rank + 1}e** · ${rows[rank].text}`
+        : 'Vous n’êtes pas encore classé dans cette liste.',
+  };
+}
+
+async function rankingReply(
+  deps: ProgressionDeps,
+  id: string,
+  list: RankingList,
+) {
+  let rows: { id: string; name: string; text: string }[];
+  if (list === 'munny')
+    rows = rankWealth(
+      await visiblePlayers(deps.play.pool),
+      Date.now(),
+      500,
+    ).map((r) => ({ id: r.id, name: r.name, text: `${fmt(r.value)} Munny` }));
+  else if (list === 'hiver')
+    rows = rankWinterCollection(await visiblePlayers(deps.play.pool), 500).map(
+      (r) => ({
+        id: r.id,
+        name: r.name,
+        text: `${r.value}/${r.total} cartes${r.holos ? ` · ${r.holos} holo` : ''}`,
+      }),
+    );
+  else
+    rows = (
+      await dropStandings(
+        deps.play.pool,
+        await deps.play.catalog(),
+        list === 'drops-hiver' ? 'winter' : 'standard',
+        500,
+      )
+    ).map((r) => ({ id: r.id, name: r.name, text: `${fmt(r.points)} pts` }));
+  const { top, mine } = rankingLines(rows, id);
+  return {
+    embeds: [
+      new EmbedBuilder()
+        .setColor(color)
+        .setTitle(`🏆 ${rankingLists[list]}`)
+        .setDescription(
+          `${top.join('\n') || 'Personne n’est encore classé.'}\n\n${mine}`,
+        )
+        .setFooter({
+          text:
+            list === 'munny'
+              ? 'Fortune : Munny en poche + épargne, intérêts compris'
+              : list === 'hiver'
+                ? 'Cartes d’hiver différentes, puis versions holographiques'
+                : 'Points des cartes tirées depuis le 1er décembre · top 3 récompensé',
+        }),
+    ],
+    allowedMentions,
+  };
+}
+
 async function seasonReply(deps: ProgressionDeps, id: string) {
   const cards = await deps.play.catalog();
   // Le bot règle aussi les saisons terminées : le top 3 est payé même si
@@ -410,7 +495,9 @@ export async function handleProgression(
   if (!interaction.isChatInputCommand()) return false;
   const command = interaction as ChatInputCommandInteraction;
   if (!progressionCommands.has(command.commandName)) return false;
-  const publicReply = ['saison', 'leaderboard'].includes(command.commandName);
+  const publicReply = ['saison', 'leaderboard', 'classement'].includes(
+    command.commandName,
+  );
   await command.deferReply(
     publicReply ? {} : { flags: MessageFlags.Ephemeral },
   );
@@ -428,6 +515,12 @@ export async function handleProgression(
       reply = await adventReply(deps, id, `discord:${command.id}`, site);
     else if (command.commandName === 'guilde')
       reply = await guildReply(deps, id, site);
+    else if (command.commandName === 'classement')
+      reply = await rankingReply(
+        deps,
+        id,
+        (command.options.getString('liste') as RankingList | null) ?? 'munny',
+      );
     else reply = await seasonReply(deps, id);
     await command.editReply(reply);
   } catch (error) {
