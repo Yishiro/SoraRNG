@@ -5,6 +5,7 @@ import { Pool } from 'pg';
 import { initialPlayer } from '../src/game/core';
 import { FinanceService } from '../src/server/finance';
 import { applyTestMigrations } from './lib/test-migrations';
+import { donationConfirmation, readDonation } from '../bot/donations';
 
 const schema = `finance_test_${randomUUID().replaceAll('-', '')}`;
 const admin = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -146,7 +147,13 @@ try {
   assert.equal((await service.view(a)).wallet, 0);
   assert.equal((await service.view(a)).reserved, 0);
   await seed(a, 0);
-  const donationKey = randomUUID();
+  // Clé construite exactement comme le bouton de confirmation de /don.
+  const donationKey = readDonation(
+    donationConfirmation(b, a, 1000, 'test-secret', now),
+    b,
+    'test-secret',
+    now,
+  ).key;
   await Promise.all(
     Array.from({ length: 5 }, () =>
       service.action(b, donationKey, 'donate', {

@@ -1,6 +1,7 @@
 import { test, expect, vi } from 'vitest';
 import { revealResult } from '../../bot/economy';
 import { donationConfirmation, readDonation } from '../../bot/donations';
+import { requestKeyPattern } from '../../src/server/finance';
 test('donation confirmation binds author, amount, recipient, secret and expiration', () => {
   const id = donationConfirmation(
     '100000000000000001',
@@ -10,9 +11,17 @@ test('donation confirmation binds author, amount, recipient, secret and expirati
     1000000,
   );
   expect(id.length).toBeLessThanOrEqual(100);
+  const gift = readDonation(id, '100000000000000001', 'test-secret', 1001000);
+  expect(gift).toMatchObject({
+    recipient: '100000000000000002',
+    amount: 5000,
+  });
+  // La clé doit passer la validation du service financier (bug « Identifiant
+  // de requête invalide » : le point du jeton était refusé).
+  expect(gift.key).toMatch(requestKeyPattern);
   expect(
-    readDonation(id, '100000000000000001', 'test-secret', 1001000),
-  ).toMatchObject({ recipient: '100000000000000002', amount: 5000 });
+    readDonation(id, '100000000000000001', 'test-secret', 1001000).key,
+  ).toBe(gift.key);
   expect(() =>
     readDonation(id, '100000000000000002', 'test-secret', 1001000),
   ).toThrow();

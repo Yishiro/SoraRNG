@@ -50,6 +50,8 @@ export function readDonation(
   return {
     recipient,
     amount: parseInt(value, 36),
-    key: 'don:' + author + ':' + nonce,
+    // La clé d'idempotence n'accepte que lettres, chiffres, « : », « _ » et
+    // « - » : le point du jeton est remplacé (même jeton, même clé).
+    key: 'don:' + author + ':' + nonce.replace('.', '-'),
   };
 }

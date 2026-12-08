@@ -89,8 +89,9 @@ function validateId(id: string) {
   if (!/^\d{17,20}$/.test(id))
     throw new FinanceError('Identifiant Discord invalide.');
 }
+export const requestKeyPattern = /^[a-zA-Z0-9:_-]{1,150}$/;
 function validateKey(key: string) {
-  if (!/^[a-zA-Z0-9:_-]{1,150}$/.test(key))
+  if (!requestKeyPattern.test(key))
     throw new FinanceError('Identifiant de requête invalide.');
 }
 export class FinanceService {
