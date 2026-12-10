@@ -19,6 +19,7 @@ import { botReply, replyVisibility } from './replies';
 import { handleEconomy } from './economy';
 import { handleCollector } from './collector';
 import { handleProgression } from './progression';
+import { VoiceLocks } from './voice-lock';
 import { CollectorStore } from './collector-store';
 import { AuctionService } from '../src/server/auctions';
 import { FinanceService } from '../src/server/finance';
@@ -76,6 +77,8 @@ async function main() {
   const client = new Client({
     intents: [
       GatewayIntentBits.Guilds,
+      // Verrou vocal : entrées et déplacements dans les salons vocaux.
+      GatewayIntentBits.GuildVoiceStates,
       ...(messageContent
         ? [GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent]
         : []),
@@ -83,6 +86,12 @@ async function main() {
     allowedMentions: { parse: [] },
   });
   const challenges = new ChatChallenges(db, client, finance, messageContent);
+  const voiceLocks = new VoiceLocks(db, client);
+  client.on(Events.VoiceStateUpdate, (before, after) => {
+    void voiceLocks
+      .onVoiceState(before, after)
+      .catch(() => console.error('Verrou vocal : événement ignoré.'));
+  });
   const auctionNotifier = new AuctionNotifier(
     db,
     discordNoticeDelivery(client, config.site),
@@ -159,6 +168,9 @@ async function main() {
     });
   client.once(Events.ClientReady, () => {
     console.log('Bot Discord SoraRNG connecté.');
+    void voiceLocks
+      .load()
+      .catch(() => console.error('Verrous vocaux à recharger.'));
     console.log(
       messageContent
         ? 'Lecture des réponses aux défis disponible.'
@@ -218,6 +230,7 @@ async function main() {
         else await challenges.configure(interaction);
         return;
       }
+      if (await voiceLocks.handle(interaction)) return;
       if (await handleProgression(interaction, progressionDeps, config.site))
         return;
       if (await handleEconomy(interaction, finance)) return;

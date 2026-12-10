@@ -303,3 +303,13 @@ model PvpSettlement {
   standings Json
   createdAt DateTime @default(now()) @db.Timestamptz
 }
+
+model VoiceLock {
+  guildId   String
+  userId    String
+  channelId String
+  createdBy String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([guildId, userId])
+}
