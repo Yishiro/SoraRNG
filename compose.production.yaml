@@ -8,6 +8,7 @@ x-runtime: &runtime
   AUTH_DISCORD_SECRET: ${AUTH_DISCORD_SECRET:-}
   ADMIN_DISCORD_IDS: ${ADMIN_DISCORD_IDS:-}
   MODERATOR_DISCORD_IDS: ${MODERATOR_DISCORD_IDS:-}
+  RANKING_HIDDEN_IDS: ${RANKING_HIDDEN_IDS:-}
 services:
   postgres:
     image: postgres:17-alpine
