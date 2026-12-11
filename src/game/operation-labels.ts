@@ -29,6 +29,8 @@ const labels: Record<string, string> = {
   trade: 'Échange direct',
   'admin.adjust': 'Ajustement staff',
   'resources.adjust': 'Ajustement staff',
+  'admin.items': 'Objets offerts par l’équipe',
+  'items.grant': 'Objets offerts par l’équipe',
   'auction.bid': 'Mise / remboursement aux enchères',
   'auction.settle': 'Fin d’enchère',
   'auction.create': 'Mise en vente',

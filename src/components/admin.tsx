@@ -4,6 +4,8 @@ import { Shield, Search, ScrollText, CalendarDays, Users } from 'lucide-react';
 import CollectorDialog from './collector-dialog';
 import WalletLogPanel from './wallet-log-panel';
 import type { GameEvent } from '../game/events';
+import { shopItemIds, shopItems } from '../game/shop-items';
+import { potionNames } from '../game/potions';
 type Row = {
   id: string;
   name: string;
@@ -48,6 +50,7 @@ function localDateTime(value: string) {
 }
 const auditLabels: Record<string, string> = {
   'resources.adjust': 'Ajustement de ressources',
+  'items.grant': 'Don d’objets',
   'player.suspend': 'Suspension de compte',
   'event.save': 'Événement',
 };
@@ -62,7 +65,9 @@ export default function Admin() {
   const [selected, setSelected] = useState<Row | null>(null),
     [reason, setReason] = useState(''),
     [resource, setResource] = useState('munny'),
-    [delta, setDelta] = useState('');
+    [delta, setDelta] = useState(''),
+    [item, setItem] = useState<string>(shopItemIds[0]),
+    [quantity, setQuantity] = useState('1');
   const [event, setEvent] = useState(blankEvent);
   const [eventReason, setEventReason] = useState('');
   const [auditFilter, setAuditFilter] = useState('all');
@@ -616,6 +621,70 @@ export default function Admin() {
                       <p>Le solde ne peut pas devenir négatif.</p>
                     )}
                   </div>
+                  <fieldset className="admin-items">
+                    <legend>Donner des objets</legend>
+                    <label>
+                      Objet
+                      <select
+                        value={item}
+                        onChange={(e) => setItem(e.target.value)}
+                      >
+                        <optgroup label="Objets de la boutique">
+                          {shopItemIds.map((id) => (
+                            <option key={id} value={id}>
+                              {shopItems[id].name} ({shopItems[id].group})
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="Potions et élixirs">
+                          {Object.entries(potionNames).map(([id, name]) => (
+                            <option key={id} value={id}>
+                              {name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      </select>
+                    </label>
+                    <label>
+                      Quantité (1 à 100)
+                      <input
+                        type="number"
+                        step={1}
+                        min={1}
+                        max={100}
+                        value={quantity}
+                        onChange={(e) => setQuantity(e.target.value)}
+                      />
+                    </label>
+                    <button
+                      className="outline"
+                      disabled={
+                        busy ||
+                        reason.trim().length < 8 ||
+                        !Number.isInteger(Number(quantity)) ||
+                        Number(quantity) < 1 ||
+                        Number(quantity) > 100
+                      }
+                      onClick={() => {
+                        const label =
+                          shopItems[item as keyof typeof shopItems]?.name ??
+                          potionNames[item as keyof typeof potionNames];
+                        if (
+                          window.confirm(
+                            `Donner ${quantity} × ${label} au joueur ${selected.name} ?`,
+                          )
+                        )
+                          void send({
+                            action: 'items.grant',
+                            target: selected.id,
+                            item,
+                            quantity: Number(quantity),
+                          });
+                      }}
+                    >
+                      Donner l’objet
+                    </button>
+                  </fieldset>
                   <button
                     className="outline"
                     disabled={

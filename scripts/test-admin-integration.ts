@@ -71,6 +71,40 @@ try {
     (await pool.query('SELECT COUNT(*)::int AS n FROM "AdminAudit"')).rows[0].n,
     1,
   );
+  // Don d'objets : objet de la boutique et élixir, réservé à l'administrateur,
+  // clé rejouée sans second don, objet inconnu et quantité invalide refusés.
+  const grant = {
+    action: 'items.grant',
+    key: randomUUID(),
+    reason,
+    target: player,
+    item: 'bon-remise',
+    quantity: 3,
+  };
+  await assert.rejects(adminAction(moderator, grant), ForbiddenAccess);
+  await Promise.all(
+    Array.from({ length: 5 }, () => adminAction(administrator, grant)),
+  );
+  await adminAction(administrator, {
+    ...grant,
+    key: randomUUID(),
+    item: 'prisme',
+    quantity: 2,
+  });
+  const granted = (
+    await pool.query('SELECT state FROM "Player" WHERE id=$1', [player])
+  ).rows[0].state;
+  assert.equal(granted.items.inventory['bon-remise'], 3);
+  assert.equal(granted.potions.prisme, 2);
+  assert.equal(granted.munny, 100, 'le don d’objets ne touche pas aux Munny');
+  for (const bad of [
+    { item: 'objet-inexistant' },
+    { quantity: 0 },
+    { quantity: 101 },
+  ])
+    await assert.rejects(
+      adminAction(administrator, { ...grant, key: randomUUID(), ...bad }),
+    );
   const suspend = {
     action: 'player.suspend',
     key: randomUUID(),
@@ -189,7 +223,7 @@ try {
   const overview = await adminOverview(moderator, 'Retour');
   assert.equal(overview.players.length, 1);
   assert.equal(overview.role, 'moderator');
-  assert.equal(overview.audit.length, 5);
+  assert.equal(overview.audit.length, 7); // + 2 dons d'objets
   delete process.env.ADMIN_DISCORD_IDS;
   await assert.rejects(
     adminAction(administrator, { ...adjust, key: randomUUID() }),

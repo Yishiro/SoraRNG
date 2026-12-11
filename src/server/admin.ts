@@ -7,6 +7,17 @@ import { discordId } from './auth-policy';
 import { ForbiddenAccess, requireStaff, staffRole } from './permissions';
 import type { Player } from '../game/core';
 import { walletAuditContext } from './wallet-audit';
+import { isShopItem, shopState } from '../game/shop-items';
+import { potionCount, potionNames, type PotionKind } from '../game/potions';
+
+// Objets que l'administration peut donner : objets de la boutique, potions
+// et élixirs.
+export function isGrantableItem(value: unknown) {
+  return (
+    isShopItem(value) ||
+    (typeof value === 'string' && Object.hasOwn(potionNames, value))
+  );
+}
 const reason = z.string().trim().min(8).max(500);
 const base = { key: z.uuid(), reason };
 export const adminActionSchema = z.discriminatedUnion('action', [
@@ -21,6 +32,13 @@ export const adminActionSchema = z.discriminatedUnion('action', [
       .min(-1000000)
       .max(1000000)
       .refine((n) => n !== 0),
+  }),
+  z.object({
+    ...base,
+    action: z.literal('items.grant'),
+    target: z.string().refine(discordId),
+    item: z.string().refine(isGrantableItem, 'Objet inconnu'),
+    quantity: z.number().int().min(1).max(100),
   }),
   z.object({
     ...base,
@@ -136,6 +154,42 @@ export async function adminAction(actor: string, raw: unknown) {
               reason: input.reason,
             }),
             JSON.stringify({ resource: input.resource, delta: input.delta }),
+          ],
+        );
+      } else if (input.action === 'items.grant') {
+        // Objet de la boutique : inventaire ; potion ou élixir : réserve de
+        // potions. Rien d'autre ne change dans le compte.
+        const shop = isShopItem(input.item);
+        const before = shop
+          ? (shopState(state).inventory[input.item as never] ?? 0)
+          : potionCount(state, input.item as PotionKind);
+        const after = before + input.quantity;
+        if (shop)
+          shopState(state).inventory[
+            input.item as keyof ReturnType<typeof shopState>['inventory']
+          ] = after;
+        else
+          state.potions = {
+            ...(state.potions ?? {}),
+            [input.item]: after,
+          };
+        result = { item: input.item, before, after, role };
+        await db.query(
+          'INSERT INTO "Operation" (id,"playerId",key,kind,delta,result,request) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+          [
+            randomUUID(),
+            target,
+            `admin:${actor}:${input.key}`,
+            'admin.items',
+            0,
+            JSON.stringify({
+              item: input.item,
+              before,
+              after,
+              actor,
+              reason: input.reason,
+            }),
+            JSON.stringify({ item: input.item, quantity: input.quantity }),
           ],
         );
       } else {
