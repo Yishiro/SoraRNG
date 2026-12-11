@@ -33,7 +33,7 @@ export default function SummonRates({
           ? `Probabilités avec ${[
               ...odds.actives.map((b) => boosts[b.kind].name),
               ...pending.map((kind) => elixirs[kind].name),
-            ].join(' + ')}${pending.length ? ' · premier booster' : ''}`
+            ].join(' + ')}${pending.length ? ' · prochain booster' : ''}`
           : 'Probabilités · Standard v2'}
       </h3>
       <div className="rates">

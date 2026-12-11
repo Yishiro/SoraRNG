@@ -78,8 +78,11 @@ export function recyclable(copy: Copy, player: Pick<Player, 'showcase'>) {
 // et tous les exemplaires protégés ou holographiques ; le reste est proposé.
 export function suggestedRecycling(player: Player) {
   const byCard = new Map<string, Copy[]>();
-  for (const copy of player.copies)
-    byCard.set(copy.cardId, [...(byCard.get(copy.cardId) ?? []), copy]);
+  for (const copy of player.copies) {
+    const copies = byCard.get(copy.cardId);
+    if (copies) copies.push(copy);
+    else byCard.set(copy.cardId, [copy]);
+  }
   const picks: Copy[] = [];
   for (const copies of byCard.values()) {
     if (copies.length < 2) continue;
@@ -88,6 +91,7 @@ export function suggestedRecycling(player: Player) {
       if (
         copy.id !== best.id &&
         !copy.holo &&
+        !copy.signature &&
         copy.level === 1 &&
         copy.awakening === 0 &&
         fusionRank(copy) === 0 &&

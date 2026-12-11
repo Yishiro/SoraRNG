@@ -24,6 +24,8 @@ export type Elixir = keyof typeof elixirs;
 export const elixirKinds = ['roi-des-cartes', 'prisme'] as const;
 export type PotionKind = BoostKind | Elixir;
 export type Potions = Partial<Record<PotionKind, number>>;
+export type ElixirCharges = Partial<Record<Elixir, number>>;
+type ElixirHolder = Pick<Player, 'elixir' | 'elixirs' | 'elixirCharges'>;
 
 export const potionNames: Record<PotionKind, string> = {
   rare: `Potion « ${boosts.rare.name} »`,
@@ -36,17 +38,40 @@ export function isElixir(kind: unknown): kind is Elixir {
   return typeof kind === 'string' && Object.hasOwn(elixirs, kind);
 }
 
-// Élixirs prêts pour le prochain booster (`elixir` : ancien champ unique).
-export function pendingElixirs(
-  player: Pick<Player, 'elixir' | 'elixirs'> | undefined,
-): Elixir[] {
-  const set = new Set<Elixir>(
-    [player?.elixir, ...(player?.elixirs ?? [])].filter(isElixir),
+export function elixirChargeCount(
+  player: ElixirHolder | undefined,
+  kind: Elixir,
+) {
+  if (player?.elixirCharges) return player.elixirCharges[kind] ?? 0;
+  return Number(
+    player?.elixir === kind || Boolean(player?.elixirs?.includes(kind)),
   );
-  return elixirKinds.filter((kind) => set.has(kind));
 }
 
-// Effet des élixirs sur le premier booster. Plusieurs élixirs se cumulent ;
+export function pendingElixirs(player: ElixirHolder | undefined): Elixir[] {
+  return elixirKinds.filter((kind) => elixirChargeCount(player, kind) > 0);
+}
+
+function writeElixirCharges(player: ElixirHolder, charges: ElixirCharges) {
+  delete player.elixir;
+  delete player.elixirs;
+  if (Object.keys(charges).length) player.elixirCharges = charges;
+  else delete player.elixirCharges;
+}
+
+export function consumeElixirs(player: ElixirHolder, boosters: number) {
+  const uses: ElixirCharges = {};
+  const remaining: ElixirCharges = {};
+  for (const kind of pendingElixirs(player)) {
+    const count = elixirChargeCount(player, kind);
+    uses[kind] = Math.min(count, boosters);
+    if (count > boosters) remaining[kind] = count - boosters;
+  }
+  writeElixirCharges(player, remaining);
+  return uses;
+}
+
+// Effet des élixirs sur un booster. Plusieurs types se cumulent ;
 // le Prisme fixe la base holographique à 5 % et le bonus d'une potion
 // holographique active s'y ajoute.
 export function elixirOdds<
@@ -103,17 +128,17 @@ export function drinkPotion(player: Player, kind: unknown, now: number) {
   const k = kind;
   if (potionCount(player, k) < 1)
     throw new Error('Vous n’avez pas cette potion.');
-  const pending = pendingElixirs(player);
-  if (isElixir(k) && pending.includes(k))
-    throw new Error('Cet élixir est déjà prêt pour votre prochain booster.');
   player.potions = {
     ...(player.potions ?? {}),
     [k]: potionCount(player, k) - 1,
   };
   if (isElixir(k)) {
-    player.elixirs = pendingElixirs({ elixirs: [...pending, k] });
-    delete player.elixir;
-    return { kind: k, boosters: 1 };
+    const charges: ElixirCharges = {};
+    for (const kind of pendingElixirs(player))
+      charges[kind] = elixirChargeCount(player, kind);
+    const boosters = (charges[k] ?? 0) + 1;
+    writeElixirCharges(player, { ...charges, [k]: boosters });
+    return { kind: k, boosters };
   }
   return { kind: k, expiresAt: addBoost(player, k, now) };
 }

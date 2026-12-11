@@ -81,7 +81,7 @@ export default function ThemedBoosters({
                   {pendingElixirs(player)
                     .map((kind) => elixirs[kind].name)
                     .join(' + ')}{' '}
-                  · premier booster ·{' '}
+                  · prochain booster ·{' '}
                   {(odds.holoRate / 100).toLocaleString('fr-FR')} % de finition
                   holographique par carte.
                 </p>

@@ -12,11 +12,17 @@ export default function RecycleWorkshop({
   cards,
   busy,
   onRecycle,
+  onRecycleAll,
 }: {
   player: Player;
   cards: Card[];
   busy: boolean;
   onRecycle: (copyIds: string[]) => void;
+  onRecycleAll: (payload: {
+    currency: 'fragments' | 'munny';
+    expectedCount: number;
+    expectedGain: number;
+  }) => void;
 }) {
   const suggestions = useMemo(() => suggestedRecycling(player), [player]);
   const groups = useMemo(() => {
@@ -40,6 +46,8 @@ export default function RecycleWorkshop({
       .map((c) => c.id),
   );
   const [armed, setArmed] = useState(false);
+  const [currency, setCurrency] = useState<'fragments' | 'munny'>('fragments');
+  const [confirmedQuote, setConfirmedQuote] = useState('');
   useEffect(() => {
     if (!armed) return;
     const timer = setTimeout(() => setArmed(false), 4000);
@@ -47,6 +55,13 @@ export default function RecycleWorkshop({
   }, [armed]);
   if (!suggestions.length) return null;
   const count = selected.size;
+  const allGain =
+    currency === 'fragments'
+      ? suggestions.length * economy.recycleFragments +
+        recycleBonusUses(player, suggestions) * recycleBonusFragments
+      : suggestions.length * economy.recycleMunny;
+  const quote = `${currency}:${suggestions.length}:${allGain}`;
+  const confirmAll = confirmedQuote === quote;
   const bonus =
     recycleBonusUses(
       player,
@@ -71,8 +86,60 @@ export default function RecycleWorkshop({
       <p>
         Doublons standards proposés au recyclage. Pour chaque modèle, le
         meilleur exemplaire est gardé, ainsi que les holographiques et tout ce
-        qui est verrouillé, favori ou en vitrine.
+        qui est verrouillé, favori, signé ou en vitrine.
       </p>
+      <div className="recycle-footer">
+        <label>
+          Récompense pour tous les doublons{' '}
+          <select
+            value={currency}
+            onChange={(event) => {
+              setConfirmedQuote('');
+              setCurrency(
+                event.target.value === 'munny' ? 'munny' : 'fragments',
+              );
+            }}
+          >
+            <option value="fragments">Fragments</option>
+            <option value="munny">Munny</option>
+          </select>
+        </label>
+        <span>
+          {suggestions.length.toLocaleString('fr-FR')} doublons · +
+          {allGain.toLocaleString('fr-FR')}{' '}
+          {currency === 'munny' ? 'Munny' : 'fragments'}
+        </span>
+        <button
+          type="button"
+          className={confirmAll ? 'danger' : 'outline'}
+          disabled={busy}
+          onClick={() => {
+            if (!confirmAll) {
+              setConfirmedQuote(quote);
+              return;
+            }
+            setConfirmedQuote('');
+            onRecycleAll({
+              currency,
+              expectedCount: suggestions.length,
+              expectedGain: allGain,
+            });
+          }}
+        >
+          {confirmAll
+            ? 'Confirmer le recyclage de tous les doublons'
+            : 'Recycler tous les doublons'}
+        </button>
+        {confirmAll && (
+          <button
+            type="button"
+            className="outline"
+            onClick={() => setConfirmedQuote('')}
+          >
+            Annuler
+          </button>
+        )}
+      </div>
       <ul>
         {groups.map(({ card, ids }) => {
           const chosen = ids.filter((id) => selected.has(id)).length;

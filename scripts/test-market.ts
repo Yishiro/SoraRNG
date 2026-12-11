@@ -196,23 +196,17 @@ try {
   await mutate(elixirBuyer, drinkKey, 'potion', { kind: 'roi-des-cartes' });
   await mutate(elixirBuyer, drinkKey, 'potion', { kind: 'roi-des-cartes' });
   assert.equal((await state(elixirBuyer)).potions?.['roi-des-cartes'], 0);
-  // Un même élixir ne se prépare qu'une fois par booster ; les boosts
-  // restent achetables et se cumulent avec lui.
   await setState(elixirBuyer, {
     potions: { ...(await state(elixirBuyer)).potions, 'roi-des-cartes': 1 },
   });
-  await assert.rejects(
-    mutate(elixirBuyer, randomUUID(), 'potion', { kind: 'roi-des-cartes' }),
-    /déjà prêt/,
-  );
-  await setState(elixirBuyer, {
-    potions: { ...(await state(elixirBuyer)).potions, 'roi-des-cartes': 0 },
-  });
+  await mutate(elixirBuyer, randomUUID(), 'potion', { kind: 'roi-des-cartes' });
   await assert.rejects(
     mutate(elixirBuyer, randomUUID(), 'summon', { mode: 'ticket' }),
     /Ticket insuffisant/,
   );
-  assert.deepEqual((await state(elixirBuyer)).elixirs, ['roi-des-cartes']);
+  assert.deepEqual((await state(elixirBuyer)).elixirCharges, {
+    'roi-des-cartes': 2,
+  });
   const openKey = randomUUID();
   const payload = { mode: 'multi' };
   const opening = await mutate(elixirBuyer, openKey, 'summon', payload);
@@ -220,10 +214,11 @@ try {
     opening,
     await mutate(elixirBuyer, openKey, 'summon', payload),
   );
-  assert.equal(opening.boostedBoosters, 1);
+  assert.equal(opening.boostedBoosters, 2);
+  assert.deepEqual(opening.elixirUses, { 'roi-des-cartes': 2 });
   assert.deepEqual(opening.rates, [8680, 560, 280, 360, 108, 12]);
   assert.deepEqual(opening.remainingOdds, { rates, holoRate });
-  assert.equal((await state(elixirBuyer)).elixirs, undefined);
+  assert.equal((await state(elixirBuyer)).elixirCharges, undefined);
   await mutate(elixirBuyer, randomUUID(), 'potion', { kind: 'prisme' });
   const prism = await mutate(elixirBuyer, randomUUID(), 'summon', {
     mode: 'single',

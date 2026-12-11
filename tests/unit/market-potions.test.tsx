@@ -10,6 +10,7 @@ import {
   nextMarketReset,
 } from '../../src/game/black-market';
 import {
+  consumeElixirs,
   drinkPotion,
   elixirOdds,
   pendingElixirs,
@@ -150,9 +151,11 @@ describe('potions de chance', () => {
       holo: now + 31 * 60000,
     });
     expect(pendingElixirs(p)).toEqual(['roi-des-cartes', 'prisme']);
-    // Un même élixir ne se prépare qu'une fois par booster.
-    expect(() => drinkPotion(p, 'roi-des-cartes', now)).toThrow(/déjà prêt/);
-    expect(potionCount(p, 'roi-des-cartes')).toBe(1);
+    expect(drinkPotion(p, 'roi-des-cartes', now)).toEqual({
+      kind: 'roi-des-cartes',
+      boosters: 2,
+    });
+    expect(potionCount(p, 'roi-des-cartes')).toBe(0);
     expect(() => drinkPotion(p, 'holo', now)).toThrow(/pas cette potion/);
     const odds = elixirOdds(summonOdds(p, now + 60000), pendingElixirs(p));
     // Prisme 5 % + potion holo 0,05 point = 5,05 % ; Roi des cartes ×3 et
@@ -175,6 +178,21 @@ describe('potions de chance', () => {
     drinkPotion(p, 'rare', now);
     expect(p.boost).toBeUndefined();
     expect(p.boosts).toEqual({ holo: now + 60000, rare: now + 30 * 60000 });
+  });
+
+  it('conserve les charges excédentaires et reprend les élixirs déjà en attente', () => {
+    const p = initialPlayer();
+    p.elixir = 'prisme';
+    p.elixirs = ['prisme', 'roi-des-cartes'];
+    p.potions = { 'roi-des-cartes': 2 };
+    drinkPotion(p, 'roi-des-cartes', 0);
+    drinkPotion(p, 'roi-des-cartes', 0);
+    expect(consumeElixirs(p, 2)).toEqual({ 'roi-des-cartes': 2, prisme: 1 });
+    expect(p.elixirCharges).toEqual({ 'roi-des-cartes': 1 });
+    expect(p.elixirs).toBeUndefined();
+    expect(p.elixir).toBeUndefined();
+    expect(consumeElixirs(p, 10)).toEqual({ 'roi-des-cartes': 1 });
+    expect(p.elixirCharges).toBeUndefined();
   });
 });
 

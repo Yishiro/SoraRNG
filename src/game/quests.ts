@@ -252,6 +252,9 @@ export type ActivityRow = {
     copies?: Pick<Copy, 'cardId' | 'holo'>[];
     boosterCount?: number;
     spent?: number;
+    recycled?: number;
+    dailyBonus?: boolean;
+    dailyQuests?: number;
   } | null;
   request?: Record<string, unknown> | null;
 };
@@ -291,6 +294,7 @@ export function activityFrom(rows: ActivityRow[], cards: Card[]): Activity {
       a.recycles += Array.isArray(row.request?.copyIds)
         ? row.request.copyIds.length
         : 0;
+    else if (kind === 'recycle-all') a.recycles += row.result?.recycled ?? 0;
     else if (kind === 'fuse') a.fusions++;
     else if (kind === 'allocate') a.statPoints++;
     else if (kind === 'shop') a.shop++;
@@ -305,7 +309,10 @@ export function activityFrom(rows: ActivityRow[], cards: Card[]): Activity {
     else if (kind === 'challenge.answer') a.challenges++;
     else if (kind === 'quest' && row.request?.cycle === 'daily')
       a.dailyQuests++;
-    else if (gameKinds.has(kind)) a.games++;
+    else if (kind === 'claim-all') {
+      a.bonuses += Number(Boolean(row.result?.dailyBonus));
+      a.dailyQuests += row.result?.dailyQuests ?? 0;
+    } else if (gameKinds.has(kind)) a.games++;
   }
   return a;
 }

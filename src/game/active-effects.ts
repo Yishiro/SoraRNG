@@ -5,7 +5,7 @@
 // - other : effets hors ouverture (atelier, marché, missions, profil).
 import { activeBoosts, boosts } from './boosts';
 import type { Player } from './core';
-import { elixirs, pendingElixirs } from './potions';
+import { elixirChargeCount, elixirs, pendingElixirs } from './potions';
 import { shopThemes } from './shop-items';
 
 export type ActiveEffect = {
@@ -28,12 +28,14 @@ export function activeEffects(
       label: `${boosts[boost.kind].name} · ${Math.max(1, Math.ceil((boost.expiresAt - now) / 60000))} min restantes`,
       scope: 'booster',
     });
-  for (const elixir of pendingElixirs(player))
+  for (const elixir of pendingElixirs(player)) {
+    const count = elixirChargeCount(player, elixir);
     effects.push({
       id: `elixir-${elixir}`,
-      label: `${elixirs[elixir].name} · prochain booster`,
+      label: `${elixirs[elixir].name} · ${count} booster${count > 1 ? 's' : ''} en réserve`,
       scope: 'booster',
     });
+  }
   if (items) {
     effects.push(
       items.world && {

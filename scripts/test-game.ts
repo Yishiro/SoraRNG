@@ -8,6 +8,7 @@ import type { MissionStatus } from '../src/game/missions';
 import { initialPlayer, rarities, caps, type Copy } from '../src/game/core';
 import { showcaseCopies } from '../src/game/showcase';
 import { boostDuration } from '../src/game/boosts';
+import { economy } from '../src/game/config';
 const schema = `sora_test_${randomUUID().replaceAll('-', '')}`;
 const admin = new Pool({ connectionString: process.env.DATABASE_URL });
 await admin.query(`CREATE SCHEMA "${schema}"`);
@@ -418,6 +419,74 @@ try {
   await assert.rejects(mutate(b, randomUUID(), 'showcase', { copies: ids }));
   console.log(
     'PASS: boost replay, balance, stacking, extension, expiry, effective summon odds and ordered owned showcase.',
+  );
+  const bulkPlayer = `${prefix}-bulk`;
+  await ensurePlayer(bulkPlayer, 'Actions groupées');
+  const protectedCopies = [
+    { ...copy, id: randomUUID(), cardId: 'KH-001', level: 2 },
+    { ...copy, id: randomUUID(), cardId: 'KH-001', holo: true },
+    {
+      ...copy,
+      id: randomUUID(),
+      cardId: 'KH-001',
+      holo: false,
+      signature: 'Sora',
+    },
+    { ...copy, id: randomUUID(), cardId: 'KH-001', holo: false, locked: true },
+    { ...copy, id: randomUUID(), cardId: 'KH-002', holo: false },
+  ];
+  await pool.query('UPDATE "Player" SET state=$2 WHERE id=$1', [
+    bulkPlayer,
+    JSON.stringify({
+      ...initialPlayer(),
+      items: {
+        inventory: {},
+        mission: { progress: 1, target: 1, reward: 400 },
+      },
+      copies: [
+        ...protectedCopies,
+        ...Array.from({ length: 205 }, () => ({
+          ...copy,
+          id: randomUUID(),
+          cardId: 'KH-001',
+          holo: false,
+        })),
+      ],
+    }),
+  ]);
+  const claims = await Promise.all([
+    mutate(bulkPlayer, randomUUID(), 'claim-all', {}),
+    mutate(bulkPlayer, randomUUID(), 'claim-all', {}),
+  ]);
+  assert.ok(claims[0].claimed || claims[1].claimed);
+  assert.ok(claims.some((claim) => claim.claimed === 0));
+  const claimed = (await snapshot(bulkPlayer)).state;
+  assert.equal(claimed.fragments, economy.dailyFragments);
+  assert.equal(claimed.items.mission, undefined);
+  const quote = {
+    currency: 'munny',
+    expectedCount: 205,
+    expectedGain: 205 * economy.recycleMunny,
+  };
+  await assert.rejects(
+    mutate(bulkPlayer, randomUUID(), 'recycle-all', {
+      ...quote,
+      expectedCount: 204,
+    }),
+    /ont changé/,
+  );
+  const bulkKey = randomUUID();
+  const recycled = await mutate(bulkPlayer, bulkKey, 'recycle-all', quote);
+  assert.deepEqual(
+    recycled,
+    await mutate(bulkPlayer, bulkKey, 'recycle-all', quote),
+  );
+  assert.equal(recycled.recycled, 205);
+  const afterBulk = (await snapshot(bulkPlayer)).state;
+  assert.equal(afterBulk.munny, claimed.munny + quote.expectedGain);
+  assert.deepEqual(afterBulk.copies, protectedCopies);
+  console.log(
+    'PASS: récompenses groupées sans double versement et recyclage de 205 doublons protégés par devis.',
   );
 } finally {
   await pool.end();

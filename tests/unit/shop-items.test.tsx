@@ -29,11 +29,15 @@ const use = (player: Player, payload: Record<string, unknown>, at = now) =>
   applyShopItem({} as never, playerId, player, cards, payload, at);
 
 describe('objets de la boutique', () => {
-  it('réserve les probabilités spéciales aux cinq premières cartes d’un coffret', () => {
+  it('applique les probabilités de chaque booster à ses cinq cartes', () => {
     const player = initialPlayer();
     const base = { rates: [10000, 0, 0, 0, 0, 0], holoRate: 0 };
     const first = { rates: [0, 10000, 0, 0, 0, 0], holoRate: 10000 };
-    const { copies } = standardDraws(player, cards, 50, base, 5, first);
+    const second = { ...first, holoRate: 0 };
+    const { copies } = standardDraws(player, cards, 50, base, 5, [
+      first,
+      second,
+    ]);
     expect(copies).toHaveLength(50);
     expect(copies.map((copy) => copy.holo)).toEqual([
       ...Array(5).fill(true),
@@ -43,7 +47,7 @@ describe('objets de la boutique', () => {
       copies.map(
         (copy) => cards.find((card) => card.id === copy.cardId)?.rarity,
       ),
-    ).toEqual([...Array(5).fill('Rare'), ...Array(45).fill('Commun')]);
+    ).toEqual([...Array(10).fill('Rare'), ...Array(40).fill('Commun')]);
   });
   it('applique les objets de booster au premier lot et conserve les taux de rareté', async () => {
     const player = initialPlayer();

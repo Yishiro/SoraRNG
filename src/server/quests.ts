@@ -38,16 +38,18 @@ export async function playerQuests(
   player: Player,
   cards: Card[],
   now = new Date(),
+  currentClaims = { bonuses: 0, dailyQuests: 0 },
 ) {
   const { daily, weekly } = activeQuests(now);
   const rows = await activityRows(db, playerId, weekly.start, weekly.resetsAt);
   const today = rows.filter(
     (row) => row.createdAt >= daily.start && row.createdAt < daily.resetsAt,
   );
-  return questStatus(
-    player.claimed ?? [],
-    activityFrom(today, cards),
-    activityFrom(rows, cards),
-    now,
-  );
+  const dailyActivity = activityFrom(today, cards);
+  const weeklyActivity = activityFrom(rows, cards);
+  for (const activity of [dailyActivity, weeklyActivity]) {
+    activity.bonuses += currentClaims.bonuses;
+    activity.dailyQuests += currentClaims.dailyQuests;
+  }
+  return questStatus(player.claimed ?? [], dailyActivity, weeklyActivity, now);
 }

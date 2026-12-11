@@ -4,6 +4,7 @@ import type { Player } from '../game/core';
 import { activeBoosts, boosts, type BoostKind } from '../game/boosts';
 import {
   elixirs,
+  elixirChargeCount,
   elixirKinds,
   pendingElixirs,
   potionCount,
@@ -76,14 +77,15 @@ export default function BoostShop({
       </div>
       <h3>Élixirs de chance</h3>
       <p>
-        En vente occasionnellement au marché noir. L’effet s’applique aux cinq
-        cartes du prochain booster, y compris si vous ouvrez un coffret de dix.
-        Les deux élixirs se cumulent entre eux et avec les boosts : le bonus de
-        la potion holographique s’ajoute aux 5 % du Prisme.
+        En vente occasionnellement au marché noir. Chaque élixir bu ajoute une
+        charge. Un booster consomme une charge de chaque type disponible, y
+        compris dans un coffret de dix. Les deux élixirs se cumulent entre eux
+        et avec les boosts : le bonus de la potion holographique s’ajoute aux 5
+        % du Prisme.
       </p>
       {pending.map((kind) => (
         <p role="status" key={kind}>
-          {elixirs[kind].name} prêt pour votre prochain booster.
+          {elixirs[kind].name} · {elixirChargeCount(player, kind)} en réserve
         </p>
       ))}
       <div className="shop-grid">
@@ -100,11 +102,7 @@ export default function BoostShop({
                 className="outline"
                 type="button"
                 aria-label={`Boire : ${elixirs[kind].name}`}
-                disabled={
-                  busy ||
-                  pending.includes(kind) ||
-                  potionCount(player, kind) < 1
-                }
+                disabled={busy || potionCount(player, kind) < 1}
                 onClick={() => onDrink(kind)}
               >
                 Boire ({potionCount(player, kind)} en stock)

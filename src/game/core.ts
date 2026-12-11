@@ -39,6 +39,7 @@ export type Player = {
   potions?: import('./potions').Potions;
   elixir?: import('./potions').Elixir;
   elixirs?: import('./potions').Elixir[];
+  elixirCharges?: import('./potions').ElixirCharges;
   market?: import('./black-market').MarketState;
   streak?: import('./streak').Streak;
   titles?: string[];

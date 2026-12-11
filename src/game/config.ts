@@ -23,4 +23,5 @@ export const economy = {
   awakeningMunny: 500,
   alternativeFragments: 100,
   recycleFragments: 5,
+  recycleMunny: 125,
 } as const;

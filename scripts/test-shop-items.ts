@@ -105,7 +105,7 @@ try {
     await act('potion', { kind });
   const armed = await state();
   assert.deepEqual(Object.keys(armed.boosts ?? {}).sort(), ['holo', 'rare']);
-  assert.deepEqual(armed.elixirs, ['roi-des-cartes', 'prisme']);
+  assert.deepEqual(armed.elixirCharges, { 'roi-des-cartes': 1, prisme: 1 });
   // Un effet déjà armé ne se réactive pas en double.
   await act('shop', { item: 'boussole-codex' });
   await assert.rejects(

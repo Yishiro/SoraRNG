@@ -7,7 +7,6 @@ import { activeEffects } from '../game/active-effects';
 import {
   elixirs,
   isElixir,
-  pendingElixirs,
   potionCount,
   potionNames,
   type PotionKind,
@@ -35,7 +34,6 @@ export default function Inventory({
   const byId = new Map(cards.map((c) => [c.id, c.name]));
   const effects = activeEffects(player, now, (id) => byId.get(id) ?? id);
   const potions = potionKinds.filter((k) => potionCount(player, k) > 0);
-  const pending = pendingElixirs(player);
   return (
     <>
       <section className="panel inventory-effects" aria-labelledby="inv-fx">
@@ -77,19 +75,17 @@ export default function Inventory({
                   </strong>
                   <small>
                     {isElixir(kind)
-                      ? `${elixirs[kind].description} Prochain booster seulement.`
+                      ? `${elixirs[kind].description} Ajoute une charge pour un booster.`
                       : 'Boost de chance pendant 30 minutes.'}
                   </small>
                 </span>
                 <button
                   className="outline"
-                  disabled={busy || (isElixir(kind) && pending.includes(kind))}
+                  disabled={busy}
                   title={
-                    isElixir(kind) && pending.includes(kind)
-                      ? 'Cet élixir est déjà prêt pour le prochain booster.'
-                      : kind === 'rare' || kind === 'holo'
-                        ? 'Cumulable ; si ce boost est déjà actif, sa durée est prolongée de 30 min.'
-                        : 'Cumulable avec les boosts et l’autre élixir.'
+                    kind === 'rare' || kind === 'holo'
+                      ? 'Cumulable ; si ce boost est déjà actif, sa durée est prolongée de 30 min.'
+                      : 'Ajoute une charge utilisable automatiquement à l’ouverture.'
                   }
                   onClick={() => onDrink(kind)}
                 >

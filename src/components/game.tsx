@@ -394,10 +394,12 @@ export default function Game({ section }: { section: string }) {
           ? result.elixirs
           : [result.elixir];
         for (const appliedElixir of appliedElixirs)
-          if (isElixir(appliedElixir))
+          if (isElixir(appliedElixir)) {
+            const count = result.elixirUses?.[appliedElixir] ?? 1;
             openingMessages.push(
-              `${elixirs[appliedElixir].name} appliqué aux cinq premières cartes.`,
+              `${elixirs[appliedElixir].name} appliqué à ${count} booster${count > 1 ? 's' : ''}.`,
             );
+          }
         if (result.researchReward) {
           const reward = cards.find(
             (card) => card.id === result.researchReward.cardId,
@@ -423,6 +425,16 @@ export default function Game({ section }: { section: string }) {
           playerId: request.playerId,
           reward: { gift, munny, tickets, fragments },
         });
+      } else if (request.kind === 'claim-all') {
+        setMessage(
+          result.claimed
+            ? `${result.claimed} récompense(s) récupérée(s) · ${result.munny.toLocaleString('fr-FR')} Munny, ${result.tickets} ticket(s), ${result.fragments} fragments.`
+            : 'Aucune récompense à réclamer pour l’instant.',
+        );
+      } else if (request.kind === 'recycle-all') {
+        setMessage(
+          `${result.recycled} doublon(s) recyclé(s) · +${result.gain.toLocaleString('fr-FR')} ${result.currency === 'munny' ? 'Munny' : 'fragments'}.`,
+        );
       } else setMessage('Votre progression a été enregistrée.');
       try {
         await refresh(true);
@@ -950,6 +962,7 @@ export default function Game({ section }: { section: string }) {
                   cards={cards}
                   busy={busy}
                   onRecycle={(copyIds) => void act('recycle-many', { copyIds })}
+                  onRecycleAll={(payload) => void act('recycle-all', payload)}
                 />
               )}
               <div className="filter-row">
@@ -1209,6 +1222,18 @@ export default function Game({ section }: { section: string }) {
             ) : (
               <p>Connectez-vous avec Discord pour voir votre inventaire.</p>
             ))}
+          {section === 'missions' && player && (
+            <div className="action-row">
+              <button
+                type="button"
+                className="primary"
+                disabled={busy}
+                onClick={() => void act('claim-all')}
+              >
+                Tout réclamer
+              </button>
+            </div>
+          )}
           {section === 'missions' && player && (
             <Quests
               quests={data?.quests ?? []}

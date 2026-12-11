@@ -27,9 +27,10 @@ import { openAdventGift } from '../game/advent';
 import { openingEffects } from '../game/active-effects';
 import {
   addPotions,
+  consumeElixirs,
   drinkPotion,
   elixirOdds,
-  pendingElixirs,
+  elixirKinds,
   rollPotions,
 } from '../game/potions';
 import {
@@ -51,7 +52,8 @@ import {
   standardDraws,
   applyShopItem,
 } from './shop-items';
-import { codexClaimKey, codexRewardStatus } from '../game/codex-rewards';
+import { codexRewardStatus } from '../game/codex-rewards';
+import { claimAllRewards, grantCodex, grantMission } from './claim-rewards';
 import {
   communityAction,
   communityKinds,
@@ -63,6 +65,7 @@ import {
   levelCap,
   recyclable,
   recycleBatchLimit,
+  suggestedRecycling,
   upgradeCost,
 } from '../game/workshop';
 import {
@@ -153,6 +156,8 @@ export async function mutate(
     const now = Date.now();
     if (kind === 'daily') {
       result = claimBonus(p, 'daily', now);
+    } else if (kind === 'claim-all') {
+      result = await claimAllRewards(db, id, p, cards, now);
     } else if (kind === 'summon') {
       const standard = standardCards(cards);
       if (standard.length !== 150)
@@ -190,9 +195,17 @@ export async function mutate(
         (id) => names.get(id) ?? id,
       ).map((e) => e.label);
       const odds = themed ? themedOdds(themed, p, now) : summonOdds(p, now);
-      const applied = pendingElixirs(p);
+      const elixirUses = consumeElixirs(p, boosters);
+      const applied = elixirKinds.filter((kind) => elixirUses[kind]);
       const elixir = applied[0];
-      const firstOdds = elixirOdds(odds, applied);
+      const boostedBoosters = Math.max(0, ...Object.values(elixirUses));
+      const boosterOdds = Array.from({ length: boostedBoosters }, (_, index) =>
+        elixirOdds(
+          odds,
+          applied.filter((kind) => index < (elixirUses[kind] ?? 0)),
+        ),
+      );
+      const firstOdds = boosterOdds[0] ?? odds;
       // Booster standard : les 150 cartes de base seulement (taux inchangés).
       const pool = themed?.cardIds
         ? cards.filter((c) => themed.cardIds!.includes(c.id))
@@ -203,7 +216,8 @@ export async function mutate(
               const rolled = draw(
                 pool,
                 undefined,
-                index < economy.cardsPerBooster ? firstOdds : odds,
+                boosterOdds[Math.floor(index / economy.cardsPerBooster)] ??
+                  odds,
               );
               return newCopy(rolled.cardId, rolled.holo);
             }),
@@ -215,10 +229,8 @@ export async function mutate(
             count,
             odds,
             economy.cardsPerBooster,
-            firstOdds,
+            boosterOdds,
           );
-      delete p.elixir;
-      delete p.elixirs;
       if (!themed)
         shopState(p).lastStandard = copies
           .slice(-economy.cardsPerBooster)
@@ -254,8 +266,9 @@ export async function mutate(
           ? {
               elixir,
               elixirs: applied,
-              boostedBoosters: 1,
-              ...(boosters > 1
+              elixirUses,
+              boostedBoosters,
+              ...(boosters > boostedBoosters
                 ? {
                     remainingOdds: {
                       rates: odds.rates,
@@ -323,10 +336,7 @@ export async function mutate(
         (m) => m.id === payload.mission || m.claimKey === payload.mission,
       );
       if (!mission?.claimable) throw new Error('Mission non disponible');
-      p.claimed.push(mission.claimKey);
-      p.munny += mission.munny;
-      p.tickets += mission.tickets;
-      p.fragments += mission.fragments;
+      grantMission(p, mission);
       result = {
         success: true,
         missionId: mission.id,
@@ -384,6 +394,27 @@ export async function mutate(
         [stat as StatKey]: (target.bonus?.[stat as StatKey] ?? 0) + 1,
       };
       result = { success: true, copyId: target.id, stat };
+    } else if (kind === 'recycle-all') {
+      const { currency, expectedCount, expectedGain } = payload;
+      if (currency !== 'fragments' && currency !== 'munny')
+        throw new Error('Choisissez une récompense de recyclage.');
+      const copies = suggestedRecycling(p);
+      if (!copies.length || copies.length !== expectedCount)
+        throw new Error(
+          'Les doublons ont changé. Actualisez la collection avant de confirmer.',
+        );
+      const gain =
+        currency === 'fragments'
+          ? recycledFragments(p, copies, economy.recycleFragments)
+          : copies.length * economy.recycleMunny;
+      if (expectedGain !== gain)
+        throw new Error(
+          'La récompense a changé. Actualisez la collection avant de confirmer.',
+        );
+      const chosen = new Set(copies.map((copy) => copy.id));
+      p.copies = p.copies.filter((copy) => !chosen.has(copy.id));
+      p[currency] += gain;
+      result = { success: true, recycled: copies.length, currency, gain };
     } else if (kind === 'recycle-many') {
       const ids = payload.copyIds;
       if (
@@ -459,10 +490,7 @@ export async function mutate(
         (m) => m.id === payload.milestone,
       );
       if (!milestone?.claimable) throw new Error('Palier non disponible');
-      p.claimed.push(codexClaimKey(milestone.id));
-      p.munny += milestone.munny;
-      if (milestone.title)
-        p.titles = [...new Set([...(p.titles ?? []), milestone.title])];
+      grantCodex(p, milestone);
       result = {
         success: true,
         milestone: milestone.id,
