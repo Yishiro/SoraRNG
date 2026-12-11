@@ -20,6 +20,7 @@ import { handleEconomy } from './economy';
 import { handleCollector } from './collector';
 import { handleProgression } from './progression';
 import { VoiceLocks } from './voice-lock';
+import { InviteRewards } from './invites';
 import { CollectorStore } from './collector-store';
 import { AuctionService } from '../src/server/auctions';
 import { FinanceService } from '../src/server/finance';
@@ -74,11 +75,17 @@ async function main() {
   const messageContent =
     flags.has('GatewayMessageContent') ||
     flags.has('GatewayMessageContentLimited');
+  // Invitations : arrivée des membres (intention privilégiée « Server Members »).
+  const guildMembers =
+    flags.has('GatewayGuildMembers') || flags.has('GatewayGuildMembersLimited');
   const client = new Client({
     intents: [
       GatewayIntentBits.Guilds,
       // Verrou vocal : entrées et déplacements dans les salons vocaux.
       GatewayIntentBits.GuildVoiceStates,
+      // Invitations : liens créés et supprimés, arrivée des membres.
+      GatewayIntentBits.GuildInvites,
+      ...(guildMembers ? [GatewayIntentBits.GuildMembers] : []),
       ...(messageContent
         ? [GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent]
         : []),
@@ -87,6 +94,15 @@ async function main() {
   });
   const challenges = new ChatChallenges(db, client, finance, messageContent);
   const voiceLocks = new VoiceLocks(db, client);
+  const invites = new InviteRewards(db, client);
+  client.on(Events.InviteCreate, (invite) => invites.onInviteCreate(invite));
+  client.on(Events.InviteDelete, (invite) => invites.onInviteDelete(invite));
+  client.on(Events.GuildCreate, (guild) => void invites.snapshot(guild));
+  client.on(Events.GuildMemberAdd, (member) => {
+    void invites
+      .onMemberAdd(member)
+      .catch(() => console.error('Invitations : arrivée ignorée.'));
+  });
   client.on(Events.VoiceStateUpdate, (before, after) => {
     void voiceLocks
       .onVoiceState(before, after)
@@ -171,6 +187,11 @@ async function main() {
     void voiceLocks
       .load()
       .catch(() => console.error('Verrous vocaux à recharger.'));
+    void invites.load().catch(() => console.error('Invitations à recharger.'));
+    if (!guildMembers)
+      console.log(
+        'Invitations en attente : Server Members Intent doit être activé dans le portail Discord.',
+      );
     console.log(
       messageContent
         ? 'Lecture des réponses aux défis disponible.'
@@ -231,6 +252,7 @@ async function main() {
         return;
       }
       if (await voiceLocks.handle(interaction)) return;
+      if (await invites.handle(interaction)) return;
       if (await handleProgression(interaction, progressionDeps, config.site))
         return;
       if (await handleEconomy(interaction, finance)) return;

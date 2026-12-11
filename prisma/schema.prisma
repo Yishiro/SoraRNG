@@ -313,3 +313,21 @@ model VoiceLock {
 
   @@id([guildId, userId])
 }
+
+model InviteConfig {
+  guildId   String   @id
+  amount    Int      @default(0)
+  updatedBy String
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model InviteReward {
+  guildId   String
+  inviteeId String
+  inviterId String
+  amount    Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([guildId, inviteeId])
+  @@index([guildId, inviterId], map: "InviteReward_inviter_idx")
+}
