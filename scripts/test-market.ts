@@ -1,6 +1,6 @@
 // Non-régression PostgreSQL : marché noir (achat unique par jour, clé
 // rejouée sans double débit, fonds insuffisants), potions (achat, boisson,
-// une à la fois, potions bonus des boosters) et classement des drops.
+// effets cumulables, potions bonus des boosters) et classement des drops.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -75,7 +75,7 @@ try {
   );
   assert.equal((await state(b)).copies.length, 0);
 
-  // 2. Fragments et potions du marché, puis boisson (une à la fois).
+  // 2. Fragments et potions du marché, puis boisson (effets cumulables).
   const frag = offers.find((o) => o.type === 'fragments')!;
   const potRare = offers.find((o) => o.type === 'potion' && o.kind === 'rare')!;
   const potHolo = offers.find((o) => o.type === 'potion' && o.kind === 'holo')!;
@@ -87,13 +87,13 @@ try {
   assert.deepEqual((await state(a)).potions, { rare: 1, holo: 1 });
   await mutate(a, randomUUID(), 'potion', { kind: 'rare' });
   const boosted = await state(a);
-  assert.equal(boosted.boost?.kind, 'rare');
+  assert.ok((boosted.boosts?.rare ?? 0) > Date.now());
   assert.equal(boosted.potions?.rare, 0);
-  await assert.rejects(
-    mutate(a, randomUUID(), 'potion', { kind: 'holo' }),
-    /déjà actif/,
-  );
-  assert.equal((await state(a)).potions?.holo, 1);
+  // La potion holo se cumule avec le boost rare déjà actif.
+  await mutate(a, randomUUID(), 'potion', { kind: 'holo' });
+  const both = await state(a);
+  assert.deepEqual(Object.keys(both.boosts ?? {}).sort(), ['holo', 'rare']);
+  assert.equal(both.potions?.holo, 0);
 
   // Effets affichés à l'ouverture (joueur b, pour ne pas fausser le
   // classement des drops du joueur a) : élixir et Boussole figés dans le
@@ -120,7 +120,7 @@ try {
   assert.equal(plain.effects, undefined);
 
   // 3. Potions bonus des boosters : le compte suit les résultats.
-  await setState(a, { boost: undefined });
+  await setState(a, { boost: undefined, boosts: undefined });
   const p0 = (await state(a)).potions ?? {};
   let found = 0;
   const pulled: { cardId: string; holo: boolean }[] = [];
@@ -196,23 +196,23 @@ try {
   await mutate(elixirBuyer, drinkKey, 'potion', { kind: 'roi-des-cartes' });
   await mutate(elixirBuyer, drinkKey, 'potion', { kind: 'roi-des-cartes' });
   assert.equal((await state(elixirBuyer)).potions?.['roi-des-cartes'], 0);
+  // Un même élixir ne se prépare qu'une fois par booster ; les boosts
+  // restent achetables et se cumulent avec lui.
+  await setState(elixirBuyer, {
+    potions: { ...(await state(elixirBuyer)).potions, 'roi-des-cartes': 1 },
+  });
   await assert.rejects(
-    mutate(elixirBuyer, randomUUID(), 'potion', { kind: 'prisme' }),
+    mutate(elixirBuyer, randomUUID(), 'potion', { kind: 'roi-des-cartes' }),
     /déjà prêt/,
   );
-  await assert.rejects(
-    mutate(elixirBuyer, randomUUID(), 'potion', { kind: 'rare' }),
-    /déjà prêt/,
-  );
-  await assert.rejects(
-    mutate(elixirBuyer, randomUUID(), 'shop', { item: 'boost-holo' }),
-    /déjà prêt/,
-  );
+  await setState(elixirBuyer, {
+    potions: { ...(await state(elixirBuyer)).potions, 'roi-des-cartes': 0 },
+  });
   await assert.rejects(
     mutate(elixirBuyer, randomUUID(), 'summon', { mode: 'ticket' }),
     /Ticket insuffisant/,
   );
-  assert.equal((await state(elixirBuyer)).elixir, 'roi-des-cartes');
+  assert.deepEqual((await state(elixirBuyer)).elixirs, ['roi-des-cartes']);
   const openKey = randomUUID();
   const payload = { mode: 'multi' };
   const opening = await mutate(elixirBuyer, openKey, 'summon', payload);
@@ -223,7 +223,7 @@ try {
   assert.equal(opening.boostedBoosters, 1);
   assert.deepEqual(opening.rates, [8680, 560, 280, 360, 108, 12]);
   assert.deepEqual(opening.remainingOdds, { rates, holoRate });
-  assert.equal((await state(elixirBuyer)).elixir, undefined);
+  assert.equal((await state(elixirBuyer)).elixirs, undefined);
   await mutate(elixirBuyer, randomUUID(), 'potion', { kind: 'prisme' });
   const prism = await mutate(elixirBuyer, randomUUID(), 'summon', {
     mode: 'single',

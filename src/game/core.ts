@@ -35,8 +35,10 @@ export type Player = {
   wishlist?: string[];
   showcase?: string[];
   boost?: import('./boosts').Boost;
+  boosts?: Partial<Record<import('./boosts').BoostKind, number>>;
   potions?: import('./potions').Potions;
   elixir?: import('./potions').Elixir;
+  elixirs?: import('./potions').Elixir[];
   market?: import('./black-market').MarketState;
   streak?: import('./streak').Streak;
   titles?: string[];

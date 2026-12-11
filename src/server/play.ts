@@ -12,7 +12,7 @@ export { pool } from './postgres';
 export { ensurePlayer } from './players';
 import { PlayerSuspended, staffRole } from './permissions';
 import { economy } from '../game/config';
-import { boosts, boostDuration, summonOdds } from '../game/boosts';
+import { addBoost, boosts, summonOdds } from '../game/boosts';
 import { showcaseLimit } from '../game/showcase';
 import { playerMissions } from './missions';
 import { playerQuests } from './quests';
@@ -29,6 +29,7 @@ import {
   addPotions,
   drinkPotion,
   elixirOdds,
+  pendingElixirs,
   rollPotions,
 } from '../game/potions';
 import {
@@ -188,11 +189,10 @@ export async function mutate(
         Boolean(themed),
         (id) => names.get(id) ?? id,
       ).map((e) => e.label);
-      const odds = themed
-        ? themedOdds(themed, p.boost, now)
-        : summonOdds(p.boost, now);
-      const elixir = p.elixir;
-      const firstOdds = elixirOdds(odds, elixir);
+      const odds = themed ? themedOdds(themed, p, now) : summonOdds(p, now);
+      const applied = pendingElixirs(p);
+      const elixir = applied[0];
+      const firstOdds = elixirOdds(odds, applied);
       // Booster standard : les 150 cartes de base seulement (taux inchangés).
       const pool = themed?.cardIds
         ? cards.filter((c) => themed.cardIds!.includes(c.id))
@@ -218,6 +218,7 @@ export async function mutate(
             firstOdds,
           );
       delete p.elixir;
+      delete p.elixirs;
       if (!themed)
         shopState(p).lastStandard = copies
           .slice(-economy.cardsPerBooster)
@@ -237,7 +238,11 @@ export async function mutate(
         copies,
         boosterCount: boosters,
         cardsPerBooster: economy.cardsPerBooster,
-        rateVersion: `${themed?.id ?? 'standard-v2'}${elixir ? `-${elixir}` : odds.active ? `-${odds.active.kind}` : ''}`,
+        rateVersion: [
+          themed?.id ?? 'standard-v2',
+          ...applied,
+          ...odds.actives.map((b) => b.kind),
+        ].join('-'),
         potions,
         ...(effects.length ? { effects } : {}),
         ...(researchReward ? { researchReward } : {}),
@@ -248,6 +253,7 @@ export async function mutate(
         ...(elixir
           ? {
               elixir,
+              elixirs: applied,
               boostedBoosters: 1,
               ...(boosters > 1
                 ? {
@@ -272,17 +278,11 @@ export async function mutate(
         payload.item === 'boost-rare' ||
         payload.item === 'boost-holo'
       ) {
-        if (p.elixir)
-          throw new Error(
-            'Un élixir est déjà prêt pour votre prochain booster.',
-          );
-        if (summonOdds(p.boost, now).active)
-          throw new Error(
-            'Un boost est déjà actif. Attendez sa fin avant le prochain achat.',
-          );
+        // Cumulable avec l'autre boost et les élixirs ; racheter un boost
+        // actif prolonge sa durée de 30 minutes.
         const boostKind = payload.item === 'boost-rare' ? 'rare' : 'holo';
         requireFunds(p, boosts[boostKind].cost);
-        p.boost = { kind: boostKind, expiresAt: now + boostDuration };
+        addBoost(p, boostKind, now);
       } else if (isShopItem(payload.item)) {
         const item = payload.item;
         const items = shopState(p);

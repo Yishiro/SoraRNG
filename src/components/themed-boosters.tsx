@@ -8,7 +8,7 @@ import {
   visibleThemedBoosters,
 } from '../game/themed-boosters';
 import BoosterPack from './booster-pack';
-import { elixirOdds, elixirs } from '../game/potions';
+import { elixirOdds, elixirs, pendingElixirs } from '../game/potions';
 
 const monthFmt = new Intl.DateTimeFormat('fr-FR', {
   month: 'long',
@@ -44,8 +44,8 @@ export default function ThemedBoosters({
       {boosters.map((b) => {
         const s = themedStatus(b, now);
         const odds = elixirOdds(
-          themedOdds(b, player?.boost, now),
-          player?.elixir,
+          themedOdds(b, player, now),
+          pendingElixirs(player),
         );
         const last = new Date(s.end - 1);
         return (
@@ -76,9 +76,12 @@ export default function ThemedBoosters({
                   </div>
                 ))}
               </dl>
-              {player?.elixir && s.active && (
+              {pendingElixirs(player).length > 0 && s.active && (
                 <p>
-                  {elixirs[player.elixir].name} · premier booster ·{' '}
+                  {pendingElixirs(player)
+                    .map((kind) => elixirs[kind].name)
+                    .join(' + ')}{' '}
+                  · premier booster ·{' '}
                   {(odds.holoRate / 100).toLocaleString('fr-FR')} % de finition
                   holographique par carte.
                 </p>

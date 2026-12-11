@@ -1,7 +1,8 @@
 // Potions de chance : les deux boosts de la boutique, gardés en inventaire et
-// bus quand le joueur le souhaite (30 min, un seul effet actif à la fois).
-// Règles validées par le propriétaire le 7 décembre 2026.
-import { boostDuration, boosts, summonOdds, type BoostKind } from './boosts';
+// bus quand le joueur le souhaite (30 min). Règles validées par le
+// propriétaire le 7 décembre 2026 ; cumul des effets demandé le 11 décembre :
+// boosts rare et holo ensemble, élixirs entre eux et avec les boosts.
+import { addBoost, boosts, type BoostKind } from './boosts';
 import type { Player } from './core';
 
 const ordinaryPotions = ['rare', 'holo'] as const satisfies BoostKind[];
@@ -35,18 +36,39 @@ export function isElixir(kind: unknown): kind is Elixir {
   return typeof kind === 'string' && Object.hasOwn(elixirs, kind);
 }
 
-export function elixirOdds<T extends { rates: number[]; holoRate: number }>(
-  odds: T,
-  elixir?: Elixir,
-): T {
-  if (elixir === 'prisme') return { ...odds, holoRate: 500 };
-  if (elixir !== 'roi-des-cartes') return odds;
-  const [common, rare, epic, ...high] = odds.rates;
-  const shifted = high.reduce((sum, rate) => sum + 2 * rate, 0);
-  return {
-    ...odds,
-    rates: [common - shifted, rare, epic, ...high.map((rate) => rate * 3)],
-  };
+// Élixirs prêts pour le prochain booster (`elixir` : ancien champ unique).
+export function pendingElixirs(
+  player: Pick<Player, 'elixir' | 'elixirs'> | undefined,
+): Elixir[] {
+  const set = new Set<Elixir>(
+    [player?.elixir, ...(player?.elixirs ?? [])].filter(isElixir),
+  );
+  return elixirKinds.filter((kind) => set.has(kind));
+}
+
+// Effet des élixirs sur le premier booster. Plusieurs élixirs se cumulent ;
+// le Prisme fixe la base holographique à 5 % et le bonus d'une potion
+// holographique active s'y ajoute.
+export function elixirOdds<
+  T extends { rates: number[]; holoRate: number; holoBonus?: number },
+>(odds: T, elixir?: Elixir | readonly Elixir[]): T {
+  const list: readonly Elixir[] = Array.isArray(elixir)
+    ? elixir
+    : elixir
+      ? [elixir as Elixir]
+      : [];
+  let result = odds;
+  if (list.includes('roi-des-cartes')) {
+    const [common, rare, epic, ...high] = result.rates;
+    const shifted = high.reduce((sum, rate) => sum + 2 * rate, 0);
+    result = {
+      ...result,
+      rates: [common - shifted, rare, epic, ...high.map((rate) => rate * 3)],
+    };
+  }
+  if (list.includes('prisme'))
+    result = { ...result, holoRate: 500 + (odds.holoBonus ?? 0) };
+  return result;
 }
 
 // Chance, par booster ouvert, d'y trouver une potion en plus des 5 cartes
@@ -81,20 +103,17 @@ export function drinkPotion(player: Player, kind: unknown, now: number) {
   const k = kind;
   if (potionCount(player, k) < 1)
     throw new Error('Vous n’avez pas cette potion.');
-  if (summonOdds(player.boost, now).active)
-    throw new Error(
-      'Un boost est déjà actif. Attendez sa fin avant de boire une potion.',
-    );
-  if (player.elixir)
-    throw new Error('Un élixir est déjà prêt pour votre prochain booster.');
+  const pending = pendingElixirs(player);
+  if (isElixir(k) && pending.includes(k))
+    throw new Error('Cet élixir est déjà prêt pour votre prochain booster.');
   player.potions = {
     ...(player.potions ?? {}),
     [k]: potionCount(player, k) - 1,
   };
   if (isElixir(k)) {
-    player.elixir = k;
+    player.elixirs = pendingElixirs({ elixirs: [...pending, k] });
+    delete player.elixir;
     return { kind: k, boosters: 1 };
   }
-  player.boost = { kind: k, expiresAt: now + boostDuration };
-  return { kind: k, expiresAt: player.boost.expiresAt };
+  return { kind: k, expiresAt: addBoost(player, k, now) };
 }

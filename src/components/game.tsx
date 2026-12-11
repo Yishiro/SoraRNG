@@ -46,7 +46,7 @@ import Trades from './trades';
 import BoostShop from './boost-shop';
 import BlackMarket from './black-market';
 import { summonOdds } from '../game/boosts';
-import { elixirOdds, elixirs, isElixir } from '../game/potions';
+import { elixirOdds, elixirs, isElixir, pendingElixirs } from '../game/potions';
 import AuctionMarket from './auction-market';
 import AuctionListing from './auction-listing';
 import CollectorDialog from './collector-dialog';
@@ -390,11 +390,14 @@ export default function Game({ section }: { section: string }) {
         setRevealEffects(Array.isArray(result.effects) ? result.effects : []);
         setReveal(result.copies);
         const openingMessages = [];
-        const appliedElixir: unknown = result.elixir;
-        if (isElixir(appliedElixir))
-          openingMessages.push(
-            `${elixirs[appliedElixir].name} appliqué aux cinq premières cartes.`,
-          );
+        const appliedElixirs: unknown[] = Array.isArray(result.elixirs)
+          ? result.elixirs
+          : [result.elixir];
+        for (const appliedElixir of appliedElixirs)
+          if (isElixir(appliedElixir))
+            openingMessages.push(
+              `${elixirs[appliedElixir].name} appliqué aux cinq premières cartes.`,
+            );
         if (result.researchReward) {
           const reward = cards.find(
             (card) => card.id === result.researchReward.cardId,
@@ -481,8 +484,8 @@ export default function Game({ section }: { section: string }) {
   }
   const player = data?.state;
   const openingOdds = elixirOdds(
-    summonOdds(player?.boost, now),
-    player?.elixir,
+    summonOdds(player, now),
+    pendingElixirs(player),
   );
   async function financeAction(kind: string, payload: Record<string, unknown>) {
     await requestAction('/api/economy', kind, payload);
@@ -847,7 +850,7 @@ export default function Game({ section }: { section: string }) {
             <SummonRates
               cards={cards}
               odds={openingOdds}
-              elixir={player?.elixir}
+              elixirs={pendingElixirs(player)}
             />
           )}
           {section === 'codex' && (

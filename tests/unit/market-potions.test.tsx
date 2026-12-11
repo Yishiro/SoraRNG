@@ -11,10 +11,13 @@ import {
 } from '../../src/game/black-market';
 import {
   drinkPotion,
+  elixirOdds,
+  pendingElixirs,
   potionCount,
   potionDropPer10000,
   rollPotions,
 } from '../../src/game/potions';
+import { summonOdds } from '../../src/game/boosts';
 import { dropPoints } from '../../src/game/drop-ranking';
 import { isStandardCardId } from '../../src/game/event-cards';
 
@@ -125,17 +128,53 @@ describe('potions de chance', () => {
     expect(new Set(found)).toEqual(new Set(['rare', 'holo']));
   });
 
-  it('boire une potion active le boost 30 min, une à la fois', () => {
-    const p = { ...initialPlayer(), potions: { rare: 2, holo: 0 } };
+  it('boire une potion active le boost 30 min ; les effets se cumulent', () => {
+    const p = {
+      ...initialPlayer(),
+      potions: { rare: 2, holo: 1, prisme: 1, 'roi-des-cartes': 2 },
+    };
     const now = at('2026-12-07T10:00:00+01:00');
-    expect(() => drinkPotion(p, 'holo', now)).toThrow(/pas cette potion/);
     expect(() => drinkPotion(p, 'feu', now)).toThrow(/inconnue/);
     drinkPotion(p, 'rare', now);
-    expect(p.boost).toEqual({ kind: 'rare', expiresAt: now + 30 * 60000 });
+    expect(p.boosts).toEqual({ rare: now + 30 * 60000 });
     expect(potionCount(p, 'rare')).toBe(1);
-    expect(() => drinkPotion(p, 'rare', now + 60000)).toThrow(/déjà actif/);
-    drinkPotion(p, 'rare', now + 31 * 60000);
-    expect(potionCount(p, 'rare')).toBe(0);
+    // Même boost : la durée est prolongée de 30 min.
+    drinkPotion(p, 'rare', now + 60000);
+    expect(p.boosts).toEqual({ rare: now + 60 * 60000 });
+    // Autre boost et élixirs : cumulés.
+    drinkPotion(p, 'holo', now + 60000);
+    drinkPotion(p, 'prisme', now + 60000);
+    drinkPotion(p, 'roi-des-cartes', now + 60000);
+    expect(p.boosts).toEqual({
+      rare: now + 60 * 60000,
+      holo: now + 31 * 60000,
+    });
+    expect(pendingElixirs(p)).toEqual(['roi-des-cartes', 'prisme']);
+    // Un même élixir ne se prépare qu'une fois par booster.
+    expect(() => drinkPotion(p, 'roi-des-cartes', now)).toThrow(/déjà prêt/);
+    expect(potionCount(p, 'roi-des-cartes')).toBe(1);
+    expect(() => drinkPotion(p, 'holo', now)).toThrow(/pas cette potion/);
+    const odds = elixirOdds(summonOdds(p, now + 60000), pendingElixirs(p));
+    // Prisme 5 % + potion holo 0,05 point = 5,05 % ; Roi des cartes ×3 et
+    // Éclat rare +1 point se cumulent aussi.
+    expect(odds.holoRate).toBe(505);
+    expect(odds.rates).toEqual([8580, 660, 280, 360, 108, 12]);
+    expect(odds.rates.reduce((a, b) => a + b, 0)).toBe(10000);
+  });
+
+  it('l’ancien format à un seul boost ou élixir reste lu', () => {
+    const now = at('2026-12-07T10:00:00+01:00');
+    const p = {
+      ...initialPlayer(),
+      boost: { kind: 'holo' as const, expiresAt: now + 60000 },
+      elixir: 'prisme' as const,
+      potions: { rare: 1 },
+    };
+    expect(summonOdds(p, now).actives.map((b) => b.kind)).toEqual(['holo']);
+    expect(pendingElixirs(p)).toEqual(['prisme']);
+    drinkPotion(p, 'rare', now);
+    expect(p.boost).toBeUndefined();
+    expect(p.boosts).toEqual({ holo: now + 60000, rare: now + 30 * 60000 });
   });
 });
 

@@ -3,9 +3,9 @@
 // - booster : s'applique à toute ouverture (boost de chance, élixir) ;
 // - standard : s'applique au prochain booster standard (objets de boutique) ;
 // - other : effets hors ouverture (atelier, marché, missions, profil).
-import { boosts, summonOdds } from './boosts';
+import { activeBoosts, boosts } from './boosts';
 import type { Player } from './core';
-import { elixirs } from './potions';
+import { elixirs, pendingElixirs } from './potions';
 import { shopThemes } from './shop-items';
 
 export type ActiveEffect = {
@@ -22,17 +22,16 @@ export function activeEffects(
   if (!player) return [];
   const items = player.items;
   const effects: (ActiveEffect | false | undefined | '')[] = [];
-  const boost = summonOdds(player.boost, now).active;
-  if (boost)
+  for (const boost of activeBoosts(player, now))
     effects.push({
       id: `boost-${boost.kind}`,
       label: `${boosts[boost.kind].name} · ${Math.max(1, Math.ceil((boost.expiresAt - now) / 60000))} min restantes`,
       scope: 'booster',
     });
-  if (player.elixir)
+  for (const elixir of pendingElixirs(player))
     effects.push({
-      id: `elixir-${player.elixir}`,
-      label: `${elixirs[player.elixir].name} · prochain booster`,
+      id: `elixir-${elixir}`,
+      label: `${elixirs[elixir].name} · prochain booster`,
       scope: 'booster',
     });
   if (items) {

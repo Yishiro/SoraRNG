@@ -4,10 +4,10 @@
 import { Backpack, Sparkles } from 'lucide-react';
 import type { Card, Player } from '../game/core';
 import { activeEffects } from '../game/active-effects';
-import { summonOdds } from '../game/boosts';
 import {
   elixirs,
   isElixir,
+  pendingElixirs,
   potionCount,
   potionNames,
   type PotionKind,
@@ -35,9 +35,7 @@ export default function Inventory({
   const byId = new Map(cards.map((c) => [c.id, c.name]));
   const effects = activeEffects(player, now, (id) => byId.get(id) ?? id);
   const potions = potionKinds.filter((k) => potionCount(player, k) > 0);
-  const busyEffect = Boolean(
-    summonOdds(player.boost, now).active || player.elixir,
-  );
+  const pending = pendingElixirs(player);
   return (
     <>
       <section className="panel inventory-effects" aria-labelledby="inv-fx">
@@ -85,11 +83,13 @@ export default function Inventory({
                 </span>
                 <button
                   className="outline"
-                  disabled={busy || busyEffect}
+                  disabled={busy || (isElixir(kind) && pending.includes(kind))}
                   title={
-                    busyEffect
-                      ? 'Un boost ou un élixir est déjà actif.'
-                      : undefined
+                    isElixir(kind) && pending.includes(kind)
+                      ? 'Cet élixir est déjà prêt pour le prochain booster.'
+                      : kind === 'rare' || kind === 'holo'
+                        ? 'Cumulable ; si ce boost est déjà actif, sa durée est prolongée de 30 min.'
+                        : 'Cumulable avec les boosts et l’autre élixir.'
                   }
                   onClick={() => onDrink(kind)}
                 >

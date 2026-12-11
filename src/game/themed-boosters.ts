@@ -1,6 +1,6 @@
 // Boosters à thème, en vente seulement pendant leur fenêtre (heure de Paris).
 // `cardIds: null` = tout le catalogue, en attendant les cartes du thème.
-import type { Boost } from './boosts';
+import { boostedOdds, type Boost, type BoostHolder } from './boosts';
 import { holoRate } from './config';
 import { winterCardIds } from './event-cards';
 
@@ -57,20 +57,8 @@ export function visibleThemedBoosters(now: number) {
 // Les boosts temporaires s'appliquent aussi aux boosters à thème.
 export function themedOdds(
   booster: ThemedBooster,
-  boost: Boost | undefined,
+  holder: BoostHolder | Boost | undefined,
   now: number,
 ) {
-  const active = boost && boost.expiresAt > now ? boost : undefined;
-  return {
-    active,
-    rates:
-      active?.kind === 'rare'
-        ? [
-            booster.rates[0] - 100,
-            booster.rates[1] + 100,
-            ...booster.rates.slice(2),
-          ]
-        : booster.rates,
-    holoRate: active?.kind === 'holo' ? booster.holoRate + 5 : booster.holoRate,
-  };
+  return boostedOdds(booster, holder, now);
 }
