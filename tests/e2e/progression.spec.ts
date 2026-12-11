@@ -63,7 +63,9 @@ for (const width of [1280, 375]) {
     await page.goto('/missions');
     await expect(page.getByRole('heading', { name: 'Quêtes' })).toBeVisible();
     await expect(page.getByRole('tab', { name: /Journalières/ })).toBeVisible();
-    const claim = page.getByRole('button', { name: 'Réclamer' }).first();
+    const claim = page
+      .getByRole('button', { name: 'Réclamer', exact: true })
+      .first();
     await claim.click();
     await expect
       .poll(() => posts.find((p) => p.kind === 'quest')?.payload)
@@ -142,7 +144,14 @@ test('atelier : plusieurs niveaux d’un coup et recyclage groupé confirmé', a
   );
   await page.goto('/collection');
   await page.getByText('Atelier de recyclage').click();
-  await expect(page.getByText('+10 fragments')).toBeVisible();
+  await expect(
+    page
+      .locator('.recycle-footer')
+      .filter({
+        has: page.getByRole('button', { name: 'Recycler la sélection' }),
+      })
+      .getByText('+10 fragments'),
+  ).toBeVisible();
   const recycle = page.getByRole('button', { name: 'Recycler la sélection' });
   await recycle.click();
   expect(posts.find((p) => p.kind === 'recycle-many')).toBeUndefined();
