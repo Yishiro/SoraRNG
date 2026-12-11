@@ -89,7 +89,9 @@ test('carnet, vitrine ordonnée et boost holographique sur mobile', async ({
   await page.goto('/shop');
   const holo = page.getByRole('button', { name: 'Activer pour 1 000 Munny' });
   await holo.click();
-  await expect(holo).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Prolonger pour 1 000 Munny' }),
+  ).toBeEnabled();
   await expect(
     page.getByText(/Reflet holographique actif encore/),
   ).toBeVisible();

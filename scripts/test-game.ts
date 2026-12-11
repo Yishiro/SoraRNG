@@ -7,6 +7,7 @@ import type { Trade } from '../src/server/trades';
 import type { MissionStatus } from '../src/game/missions';
 import { initialPlayer, rarities, caps, type Copy } from '../src/game/core';
 import { showcaseCopies } from '../src/game/showcase';
+import { boostDuration } from '../src/game/boosts';
 const schema = `sora_test_${randomUUID().replaceAll('-', '')}`;
 const admin = new Pool({ connectionString: process.env.DATABASE_URL });
 await admin.query(`CREATE SCHEMA "${schema}"`);
@@ -385,15 +386,19 @@ try {
     ),
   );
   assert.equal((await snapshot(a)).state.munny, 9000);
-  await assert.rejects(
-    mutate(a, randomUUID(), 'shop', { item: 'boost-rare' }),
-    /déjà actif/,
+  const firstExpiry = (await snapshot(a)).state.boosts.holo;
+  await mutate(a, randomUUID(), 'shop', { item: 'boost-rare' });
+  await mutate(a, randomUUID(), 'shop', { item: 'boost-holo' });
+  assert.equal((await snapshot(a)).state.munny, 6500);
+  assert.equal(
+    (await snapshot(a)).state.boosts.holo,
+    firstExpiry + boostDuration,
   );
   const boosted = await mutate(a, randomUUID(), 'summon', { mode: 'single' });
   assert.equal(boosted.holoRate, 45);
-  assert.deepEqual(boosted.rates, [9000, 560, 280, 120, 36, 4]);
+  assert.deepEqual(boosted.rates, [8900, 660, 280, 120, 36, 4]);
   await pool.query(
-    `UPDATE "Player" SET state=jsonb_set(state,'{boost,expiresAt}','0') WHERE id=$1`,
+    `UPDATE "Player" SET state=jsonb_set(state,'{boosts,holo}','0') WHERE id=$1`,
     [a],
   );
   const expiredBoost = await mutate(a, randomUUID(), 'summon', {
@@ -412,7 +417,7 @@ try {
   );
   await assert.rejects(mutate(b, randomUUID(), 'showcase', { copies: ids }));
   console.log(
-    'PASS: boost replay, balance, stacking restriction, expiry, effective summon odds and ordered owned showcase.',
+    'PASS: boost replay, balance, stacking, extension, expiry, effective summon odds and ordered owned showcase.',
   );
 } finally {
   await pool.end();
