@@ -1,5 +1,55 @@
 import { test, expect } from '@playwright/test';
 import { initialPlayer } from '../../src/game/core';
+test('tout retourner affiche les 50 cartes sans refaire le tirage', async ({
+  page,
+  request,
+}) => {
+  const { cards } = await (await request.get('/api/catalog')).json();
+  const copies = Array.from({ length: 50 }, (_, index) => ({
+    id: `bulk-${index}`,
+    cardId: 'KH-001',
+    holo: false,
+    level: 1,
+    awakening: 0,
+    locked: false,
+    favorite: false,
+  }));
+  let draws = 0;
+  await page.route('**/api/game', (route) => {
+    if (route.request().method() === 'POST') {
+      expect(route.request().postDataJSON().payload.mode).toBe('multi');
+      draws++;
+      return route.fulfill({ json: { copies } });
+    }
+    return route.fulfill({
+      json: {
+        id: 'bulk-qa',
+        name: 'QA',
+        cards,
+        history: [],
+        missions: [],
+        state: { ...initialPlayer(), munny: 10000 },
+      },
+    });
+  });
+  await page.goto('/summon');
+  await page
+    .locator('.pack-modes')
+    .getByRole('button', { name: /10 boosters/ })
+    .click();
+  await page.getByRole('button', { name: 'Ouvrir mes 10 boosters' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Tout retourner' }).click();
+  await expect(dialog.getByRole('progressbar')).toHaveAttribute(
+    'aria-valuenow',
+    '50',
+  );
+  await expect(dialog.locator('.theatre-review > *')).toHaveCount(50);
+  await expect(
+    dialog.getByRole('button', { name: 'Continuer l’aventure' }),
+  ).toBeEnabled();
+  expect(draws).toBe(1);
+});
 test('physical packs open saved results once and fit mobile', async ({
   page,
   request,

@@ -55,6 +55,7 @@ export default function Reveal({
   const [turning, setTurning] = useState(false);
   const [review, setReview] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
+  const progressTitle = useRef<HTMLHeadingElement>(null);
   const audio = useOpeningAudio();
   const swipeStart = useRef<number | null>(null);
   const swiped = useRef(false);
@@ -83,6 +84,9 @@ export default function Reveal({
         ?.querySelector<HTMLElement>('.flip-card-back:not(:disabled)')
         ?.focus();
   }, [index, phase]);
+  useEffect(() => {
+    if (review) progressTitle.current?.focus();
+  }, [review]);
   useEffect(() => {
     if (phase !== 'cards' || !faceUp || turning) return;
     const focused = document.activeElement;
@@ -196,6 +200,22 @@ export default function Reveal({
             ))}
           </ul>
         )}
+        {!complete && (
+          <div className="action-row">
+            <button
+              type="button"
+              className="outline"
+              onClick={() => {
+                setShown(copies.map((copy) => copy.id));
+                setTurning(false);
+                setPhase('cards');
+                setReview(true);
+              }}
+            >
+              Tout retourner
+            </button>
+          </div>
+        )}
         {phase !== 'cards' ? (
           <PackOpening
             count={Math.min(copies.length, economy.cardsPerBooster)}
@@ -211,7 +231,13 @@ export default function Reveal({
                   BOOSTER {Math.floor(index / economy.cardsPerBooster) + 1} /{' '}
                   {packCount}
                 </span>
-                <h2>{faceUp ? 'Carte révélée.' : 'Retournez votre carte.'}</h2>
+                <h2 ref={progressTitle} tabIndex={-1}>
+                  {review
+                    ? 'Toutes les cartes sont révélées.'
+                    : faceUp
+                      ? 'Carte révélée.'
+                      : 'Retournez votre carte.'}
+                </h2>
               </div>
               <strong>
                 {shown.length}
