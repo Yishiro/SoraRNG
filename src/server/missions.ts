@@ -14,5 +14,23 @@ export async function playerMissions(
       [id, day, week, dailyReset, weeklyReset],
     )
   ).rows[0];
-  return missionStatus(player, row, now);
+  const statuses = missionStatus(player, row, now);
+  const extension = player.items?.extension;
+  if (
+    extension &&
+    now.getTime() >= extension.from &&
+    now.getTime() < extension.until
+  ) {
+    const extended = missionStatus(
+      player,
+      { daily: extension.progress + row.daily, weekly: 0 },
+      new Date(extension.from - 1),
+    ).find((mission) => mission.cycle === 'daily');
+    if (extended && !extended.claimed)
+      statuses.push({
+        ...extended,
+        resetsAt: new Date(extension.until).toISOString(),
+      });
+  }
+  return statuses;
 }

@@ -11,6 +11,7 @@ import { rarities } from '../../../src/game/config';
 import { isStandardCardId } from '../../../src/game/event-cards';
 import Achievements from '../../../src/components/achievements';
 import { membership } from '../../../src/server/community';
+import ItemIcon from '../../../src/components/item-icon';
 export const dynamic = 'force-dynamic';
 export default async function ProfilePage({
   params,
@@ -33,6 +34,19 @@ export default async function ProfilePage({
   ].filter(isStandardCardId).length;
   const owned = new Set(p.copies.map((copy) => copy.cardId));
   const favorites = showcaseCopies(p);
+  const album = p.items?.album;
+  const albumCopies =
+    album?.copies.flatMap((id) => {
+      const copy = p.copies.find((entry) => entry.id === id);
+      const card = copy && cards.find((entry) => entry.id === copy.cardId);
+      return copy && card ? [{ copy, card }] : [];
+    }) ?? [];
+  const trade = p.items?.trade;
+  const offered = cards.find(
+    (card) =>
+      card.id === p.copies.find((copy) => copy.id === trade?.copyId)?.cardId,
+  );
+  const wanted = cards.find((card) => card.id === trade?.wanted);
   const discoveries = new Set([...(p.discoveries ?? []), ...owned]);
   const badges = worlds.filter((world) =>
     world.cards.every((id) => discoveries.has(id)),
@@ -142,31 +156,78 @@ export default async function ProfilePage({
         <div className="profile-card-grid">
           {favorites.map((copy, index) => {
             const card = cards.find((card) => card.id === copy.cardId);
+            const framed = p.items?.frame === copy.id;
+            const certificate = p.items?.certificates?.[copy.cardId];
             return (
               card && (
-                <div key={`${card.id}-${index}`}>
+                <div
+                  key={copy.id}
+                  className={
+                    framed
+                      ? `shop-showcase-framed shop-theme-${p.items?.frameTheme ?? 'crepuscule'}`
+                      : undefined
+                  }
+                >
                   {index === 0 && (
                     <span className="eyebrow">Carte vedette</span>
                   )}
                   <GameCard
-                    key={`${card.id}-${index}`}
                     card={card}
-                    copy={{
-                      id: card.id,
-                      cardId: card.id,
-                      holo: copy.holo,
-                      level: copy.level,
-                      awakening: copy.awakening,
-                      locked: false,
-                      favorite: false,
-                    }}
+                    copy={{ ...copy, locked: false, favorite: false }}
                   />
+                  {certificate && (
+                    <p className="shop-certificate">
+                      <ItemIcon kind="certificat" size={28} />
+                      <span>
+                        {certificate.date
+                          ? `Découverte le ${new Date(certificate.date).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })}`
+                          : 'Certificat de collectionneur'}
+                        {certificate.booster
+                          ? ` · ${certificate.booster === 'hiver-2026' ? 'Booster hivernal' : certificate.booster}`
+                          : ''}
+                      </span>
+                    </p>
+                  )}
                 </div>
               )
             );
           })}
         </div>
       </section>
+      {album && albumCopies.length > 0 && (
+        <section className="panel shop-profile-album">
+          <h2>
+            <ItemIcon kind="livre-vitrine" size={42} /> {album.title}
+          </h2>
+          <div className="profile-card-grid">
+            {albumCopies.map(({ copy, card }) => (
+              <GameCard
+                key={copy.id}
+                card={card}
+                copy={{ ...copy, locked: false, favorite: false }}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      {offered && wanted && (
+        <section className="panel shop-profile-album">
+          <h2>
+            <ItemIcon kind="vitrine-echange" size={42} /> Vitrine d’échange
+          </h2>
+          <p>
+            Propose{' '}
+            <Link href={`/cards/${offered.id}`}>
+              {offered.name} · {offered.version}
+            </Link>{' '}
+            contre{' '}
+            <Link href={`/cards/${wanted.id}`}>
+              {wanted.name} · {wanted.version}
+            </Link>
+            .
+          </p>
+        </section>
+      )}
       {viewer && (
         <section className="panel profile-compare" aria-labelledby="compare">
           <span className="eyebrow">Comparer nos collections</span>

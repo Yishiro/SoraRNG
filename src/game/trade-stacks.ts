@@ -21,6 +21,7 @@ export function tradeStacks(copies: Copy[]) {
       copy.awakening,
       copy.fusion ?? 0,
       copy.favorite,
+      copy.signature,
     ].join(':');
     const group = groups.get(key) ?? {
       key,
@@ -73,6 +74,7 @@ export function sameTradeCopy(a: Copy, b: Copy) {
     a.holo === b.holo &&
     a.level === b.level &&
     a.awakening === b.awakening &&
+    a.signature === b.signature &&
     (a.fusion ?? 0) === (b.fusion ?? 0) &&
     bonus(a) === bonus(b)
   );

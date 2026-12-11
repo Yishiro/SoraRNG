@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Recycle } from 'lucide-react';
 import type { Card, Player } from '../game/core';
 import { economy } from '../game/config';
+import { recycleBonusFragments, recycleBonusUses } from '../game/shop-items';
 import { recycleBatchLimit, suggestedRecycling } from '../game/workshop';
 
 export default function RecycleWorkshop({
@@ -46,6 +47,11 @@ export default function RecycleWorkshop({
   }, [armed]);
   if (!suggestions.length) return null;
   const count = selected.size;
+  const bonus =
+    recycleBonusUses(
+      player,
+      suggestions.filter((copy) => selected.has(copy.id)),
+    ) * recycleBonusFragments;
   const toggle = (ids: string[], on: boolean) =>
     setExcluded((prev) => {
       const next = new Set(prev);
@@ -101,7 +107,7 @@ export default function RecycleWorkshop({
           {count} exemplaire{count > 1 ? 's' : ''} ·{' '}
           <strong>
             <ItemIcon kind="fragment" /> +
-            {(count * economy.recycleFragments).toLocaleString('fr-FR')}{' '}
+            {(count * economy.recycleFragments + bonus).toLocaleString('fr-FR')}{' '}
             fragments
           </strong>
         </span>

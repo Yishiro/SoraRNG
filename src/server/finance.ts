@@ -58,6 +58,7 @@ export type FinanceResult = {
   kind: string;
   wallet: number;
   amount?: number;
+  giftSeal?: string;
   bonus?: Bonus;
   nextAt?: number;
   game?: PublicGame;
@@ -320,7 +321,9 @@ export class FinanceService {
         sender.munny -= amount;
         recipient.munny = safeAmount(BigInt(recipient.munny) + BigInt(amount));
         assertWallet(recipient);
-        return { amount };
+        const seal = key.startsWith('don:') ? sender.items?.gift : undefined;
+        if (seal && sender.items) delete sender.items.gift;
+        return { amount, ...(seal ? { giftSeal: seal } : {}) };
       }
       if (kind === 'bonus') {
         const p = (await load([actor])).get(actor)!;

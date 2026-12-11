@@ -1,8 +1,9 @@
 // Marché noir : 6 offres renouvelées chaque jour à minuit (heure de Paris),
 // différentes pour chaque joueur, chacune achetable une fois par jour. Prix et taux validés par le propriétaire le 7 décembre 2026.
 import type { BoostKind } from './boosts';
-import type { Card } from './core';
+import type { Card, Player } from './core';
 import { isStandardCardId } from './event-cards';
+import { parisDay } from './streak';
 
 export const blackMarket = {
   cardOffers: 3,
@@ -104,21 +105,46 @@ export function marketOffers(
 
 export type MarketState = { day: string; bought: number[] };
 
+export function playerMarketOffers(
+  day: string,
+  cards: Card[],
+  id: string,
+  player?: Player,
+) {
+  const offers = marketOffers(day, cards, id);
+  if (player?.items?.extraDay === day) {
+    const offered = new Set(
+      offers.flatMap((offer) => (offer.type === 'card' ? [offer.cardId] : [])),
+    );
+    const extra = marketOffers(
+      day,
+      cards.filter((card) => !offered.has(card.id)),
+      `extra:${id}`,
+    ).find((offer) => offer.type === 'card');
+    if (extra) offers.push({ ...extra, slot: 6 });
+  }
+  return offers;
+}
+
+export function reservedOffer(player: Player | undefined, now: number) {
+  const reservation = player?.items?.reservation;
+  return reservation && reservation.expires > now ? reservation : undefined;
+}
+
 export function boughtToday(state: MarketState | undefined, day: string) {
   return new Set(state?.day === day ? state.bought : []);
 }
 
 // Prochain renouvellement : minuit, heure de Paris.
 export function nextMarketReset(now: number) {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Paris',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(now));
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  const elapsed =
-    (get('hour') * 3600 + get('minute') * 60 + get('second')) * 1000;
-  return now - elapsed + 86400000;
+  const day = parisDay(now);
+  // Cherche le changement de date locale, y compris les jours de 23 ou 25 h.
+  let lower = Math.floor(now / 1000);
+  let upper = lower + 26 * 3600;
+  while (upper - lower > 1) {
+    const midpoint = Math.floor((lower + upper) / 2);
+    if (parisDay(midpoint * 1000) === day) lower = midpoint;
+    else upper = midpoint;
+  }
+  return upper * 1000;
 }

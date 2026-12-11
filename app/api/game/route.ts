@@ -55,6 +55,7 @@ const actionSchema = z.object({
     'daily',
     'summon',
     'shop',
+    'shop-item',
     'mission',
     'settings',
     'lock',

@@ -4,12 +4,14 @@ import { Clock, Moon } from 'lucide-react';
 import type { Card, Player } from '../game/core';
 import {
   boughtToday,
-  marketOffers,
+  playerMarketOffers,
+  reservedOffer,
   nextMarketReset,
   type MarketOffer,
 } from '../game/black-market';
 import { potionNames } from '../game/potions';
 import { parisDay } from '../game/streak';
+import { marketItemPrice, shopItems } from '../game/shop-items';
 import GameCard from './game-card';
 
 const fmt = (n: number) => n.toLocaleString('fr-FR');
@@ -27,6 +29,8 @@ export default function BlackMarket({
   now,
   busy,
   onBuy,
+  onReserve,
+  onCompass,
 }: {
   player?: Player;
   playerId?: string;
@@ -34,28 +38,49 @@ export default function BlackMarket({
   now: number;
   busy: boolean;
   onBuy: (slot: number, day: string) => void;
+  onReserve: (slot: number, day: string) => void;
+  onCompass: () => void;
 }) {
   if (!now || !cards.length) return null;
   const day = parisDay(now);
   // Étal propre au joueur ; un visiteur voit un exemple d'étal.
-  const offers = marketOffers(day, cards, playerId ?? '');
+  const offers = playerMarketOffers(day, cards, playerId ?? '', player);
   const bought = boughtToday(player?.market, day);
+  const reservation = reservedOffer(player, now);
+  const preview = player?.items?.preview;
   const byId = new Map(cards.map((c) => [c.id, c]));
   const cardOffers = offers.filter(
     (o): o is Extract<MarketOffer, { type: 'card' }> => o.type === 'card',
   );
   const supplies = offers.filter((o) => o.type !== 'card');
 
-  const buyButton = (offer: MarketOffer) => {
-    const done = bought.has(offer.slot);
+  const buyButton = (offer: MarketOffer, reserved = false) => {
+    const done =
+      (!reserved || reservation?.day === day) && bought.has(offer.slot);
+    const price = marketItemPrice(offer, player?.items);
     return (
-      <button
-        className={done ? 'outline' : 'primary'}
-        disabled={!player || busy || done || player.munny < offer.price}
-        onClick={() => onBuy(offer.slot, day)}
-      >
-        {done ? 'Acheté aujourd’hui' : `${fmt(offer.price)} Munny`}
-      </button>
+      <div className="shop-object-actions">
+        <button
+          className={done ? 'outline' : 'primary'}
+          disabled={!player || busy || done || player.munny < price}
+          onClick={() => onBuy(reserved ? 7 : offer.slot, day)}
+        >
+          {done ? 'Acheté aujourd’hui' : `${fmt(price)} Munny`}
+        </button>
+        {!reserved &&
+          !reservation &&
+          !done &&
+          Boolean(player?.items?.inventory['ticket-reservation']) && (
+            <button
+              type="button"
+              className="outline"
+              disabled={busy}
+              onClick={() => onReserve(offer.slot, day)}
+            >
+              Réserver
+            </button>
+          )}
+      </div>
     );
   };
 
@@ -78,6 +103,31 @@ export default function BlackMarket({
         holographiques n’apparaissent que très rarement. Une seule fois par
         offre et par jour.
       </p>
+      {reservation && (
+        <div className="black-market-supply">
+          <ItemIcon kind="ticket-reservation" size={40} />
+          <div className="black-market-supply-info">
+            <strong>
+              Offre réservée ·{' '}
+              {reservation.offer.type === 'card'
+                ? (byId.get(reservation.offer.cardId)?.name ??
+                    reservation.offer.cardId) +
+                  (reservation.offer.holo ? ' · Holo' : '')
+                : reservation.offer.type === 'fragments'
+                  ? `${reservation.offer.amount} fragments`
+                  : potionNames[reservation.offer.kind]}
+            </strong>
+            <small>Encore {countdown(reservation.expires - now)}</small>
+          </div>
+          {buyButton(reservation.offer, true)}
+        </div>
+      )}
+      {preview && preview.day > day && (
+        <p>
+          Demain · {byId.get(preview.cardId)?.name ?? preview.cardId}
+          {preview.holo ? ' · Holo' : ''} · {fmt(preview.price)} Munny
+        </p>
+      )}
 
       <h3 className="black-market-heading">Cartes du jour</h3>
       <ul className="black-market-cards">
@@ -137,6 +187,27 @@ export default function BlackMarket({
             {buyButton(offer)}
           </li>
         ))}
+        <li className="black-market-supply">
+          <ItemIcon kind="boussole-codex" size={40} />
+          <span className="black-market-supply-info">
+            <strong>{shopItems['boussole-codex'].name}</strong>
+            <small>{shopItems['boussole-codex'].description}</small>
+          </span>
+          <button
+            type="button"
+            className="primary"
+            aria-label="Acheter Boussole du Codex"
+            disabled={
+              !player ||
+              busy ||
+              player.munny < shopItems['boussole-codex'].price ||
+              (player.items?.inventory['boussole-codex'] ?? 0) >= 99
+            }
+            onClick={onCompass}
+          >
+            {fmt(shopItems['boussole-codex'].price)} Munny
+          </button>
+        </li>
       </ul>
       {!player && (
         <p className="ranking-note">

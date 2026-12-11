@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { Pool } from 'pg';
 import { applyTestMigrations } from './lib/test-migrations';
 import type { Player } from '../src/game/core';
+import { dropRanking } from '../src/game/drop-ranking';
 import { rankWealth, rankWinterCollection } from '../src/game/rankings';
 import { seasonId } from '../src/game/seasons';
 
@@ -45,19 +46,20 @@ try {
   const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
   const players = await visiblePlayers(pool);
   const season = await seasonStandings(pool, seasonId(new Date()), cards);
+  // Place les tirages de la fixture dans la fenêtre du classement des drops.
+  await pool.query('UPDATE "Operation" SET "createdAt"=$1 WHERE kind=$2', [
+    new Date(dropRanking.start),
+    'summon',
+  ]);
   const drops = await dropStandings(pool, cards, 'standard');
   for (const [name, list] of [
     ['top Munny', ids(rankWealth(players, Date.now()))],
     ['collection hivernale', ids(rankWinterCollection(players))],
     ['saison', ids(season)],
+    ['drops', ids(drops)],
   ] as const) {
     assert.ok(list.includes(visible), `${name} : joueur visible absent`);
     assert.ok(!list.includes(hidden), `${name} : compte masqué présent`);
-  }
-  // Les drops ne comptent que pendant la période du Booster hivernal.
-  if (drops.length) {
-    assert.ok(ids(drops).includes(visible));
-    assert.ok(!ids(drops).includes(hidden));
   }
   console.log(
     'PASS: comptes de RANKING_HIDDEN_IDS absents des classements (saison, drops, collection hivernale, top Munny).',

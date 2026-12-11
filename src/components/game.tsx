@@ -79,6 +79,7 @@ import Achievements from './achievements';
 import type { QuestStatus } from '../game/quests';
 import SummonRates from './summon-rates';
 import ShopCounter from './shop-counter';
+import ShopItems from './shop-items';
 import SettingsPanel from './settings-panel';
 import AdventureLog, { type HistoryEntry } from './adventure-log';
 import SessionKeeper from './session-keeper';
@@ -381,10 +382,20 @@ export default function Game({ section }: { section: string }) {
             : 'gold',
         );
         setReveal(result.copies);
-        if (Array.isArray(result.potions) && result.potions.length)
-          setMessage(
-            `Bonus : ${result.potions.length > 1 ? `${result.potions.length} potions trouvées` : 'une potion trouvée'} dans vos boosters ! Buvez-la depuis la Boutique.`,
+        const openingMessages = [];
+        if (result.researchReward) {
+          const reward = cards.find(
+            (card) => card.id === result.researchReward.cardId,
           );
+          openingMessages.push(
+            `Contrat de recherche terminé · ${reward?.name ?? result.researchReward.cardId} rejoint votre collection.`,
+          );
+        }
+        if (Array.isArray(result.potions) && result.potions.length)
+          openingMessages.push(
+            `Bonus : ${result.potions.length > 1 ? `${result.potions.length} potions trouvées` : 'une potion trouvée'} dans vos boosters ! Retrouvez vos potions dans la Boutique.`,
+          );
+        if (openingMessages.length) setMessage(openingMessages.join(' '));
       } else if (request.path === '/api/economy') {
         setMessage(
           request.kind === 'bonus'
@@ -1142,6 +1153,24 @@ export default function Game({ section }: { section: string }) {
               now={now}
               busy={busy}
               onBuy={(slot, day) => void act('market', { slot, day })}
+              onReserve={(slot, day) =>
+                void act('shop-item', {
+                  item: 'ticket-reservation',
+                  target: slot,
+                  day,
+                })
+              }
+              onCompass={() => void act('shop', { item: 'boussole-codex' })}
+            />
+          )}
+          {section === 'shop' && (
+            <ShopItems
+              player={player}
+              cards={cards}
+              busy={busy}
+              now={now}
+              onBuy={(item) => void act('shop', { item })}
+              onUse={(payload) => void act('shop-item', payload)}
             />
           )}
           {section === 'missions' && player && (
@@ -1370,6 +1399,7 @@ export default function Game({ section }: { section: string }) {
           reduced={player?.reducedMotion ?? false}
           tone={revealTone}
           demo={demoReveal}
+          customBack={player?.items?.back}
           onClose={() => setReveal([])}
         />
       )}

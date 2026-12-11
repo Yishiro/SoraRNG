@@ -130,6 +130,7 @@ export default function GameCard({
               quantity > 1 ? `×${quantity} exemplaires` : '',
               copy.locked ? 'Verrouillée' : '',
               copy.favorite ? 'Favori' : '',
+              copy.signature ? `Signé · ${copy.signature}` : '',
             ]
               .filter(Boolean)
               .join(' · ')}

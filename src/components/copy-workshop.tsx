@@ -1,5 +1,10 @@
 'use client';
 import ItemIcon from './item-icon';
+import {
+  awakeningFragments,
+  recycleBonusFragments,
+  recycleBonusUses,
+} from '../game/shop-items';
 import { useEffect, useState } from 'react';
 import {
   Gem,
@@ -60,6 +65,7 @@ export default function CopyWorkshop({
   const steps = Math.min(Math.max(1, levels), Math.max(1, room));
   const cost = upgradeCost(copy.level, steps);
   const awaken = awakeningNeed(copy);
+  const awakenFragments = awakeningFragments(awaken.fragments, player.items);
   const fodder = player.copies.filter((c) =>
     awakeningFodder(c, copy, player.showcase ?? []),
   );
@@ -269,15 +275,14 @@ export default function CopyWorkshop({
                 <div>
                   <h3>Avec des fragments</h3>
                   <p>
-                    {fmt(awaken.fragments)} fragments · {fmt(awaken.munny)}{' '}
-                    Munny
+                    {fmt(awakenFragments)} fragments · {fmt(awaken.munny)} Munny
                   </p>
                   <small>Aucun doublon consommé.</small>
                   <button
                     className="outline"
                     disabled={
                       busy ||
-                      player.fragments < awaken.fragments ||
+                      player.fragments < awakenFragments ||
                       player.munny < awaken.munny
                     }
                     onClick={() =>
@@ -313,7 +318,12 @@ export default function CopyWorkshop({
           <>
             <p>
               Le recyclage détruit définitivement cet exemplaire et rapporte{' '}
-              <strong>{economy.recycleFragments} fragments</strong>.
+              <strong>
+                {economy.recycleFragments +
+                  recycleBonusUses(player, [copy]) * recycleBonusFragments}{' '}
+                fragments
+              </strong>
+              .
             </p>
             {protectedCopy ? (
               <p className="workshop-note">

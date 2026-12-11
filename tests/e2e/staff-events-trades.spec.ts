@@ -131,7 +131,7 @@ test('rankings and events pages load their data', async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByText('30 000 Munny', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Kairi' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Collection' }).click();
+  await page.getByRole('tab', { name: 'Collection', exact: true }).click();
   await expect(page.getByText('40 exemplaires')).toBeVisible();
   await page.goto('/events');
   await expect(

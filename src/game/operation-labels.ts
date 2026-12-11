@@ -15,6 +15,7 @@ const labels: Record<string, string> = {
   guess: 'Nombre mystère',
   summon: 'Ouverture de booster',
   shop: 'Boutique',
+  'shop-item': 'Objet de boutique',
   mission: 'Récompense de quête',
   settings: 'Préférences',
   lock: 'Verrouillage d’une carte',

@@ -22,11 +22,28 @@ import {
   themedOdds,
   themedStatus,
 } from '../game/themed-boosters';
-import { claimStreak } from '../game/streak';
+import { claimStreak, parisDay } from '../game/streak';
 import { openAdventGift } from '../game/advent';
 import { addPotions, drinkPotion, rollPotions } from '../game/potions';
-import { boughtToday, marketOffers } from '../game/black-market';
-import { parisDay } from '../game/streak';
+import {
+  boughtToday,
+  playerMarketOffers,
+  reservedOffer,
+} from '../game/black-market';
+import {
+  awakeningFragments,
+  isShopItem,
+  marketItemPrice,
+  shopItems,
+  shopState,
+} from '../game/shop-items';
+import {
+  addCopies,
+  newCopy,
+  recycledFragments,
+  standardDraws,
+  applyShopItem,
+} from './shop-items';
 import { codexClaimKey, codexRewardStatus } from '../game/codex-rewards';
 import {
   communityAction,
@@ -163,27 +180,23 @@ export async function mutate(
       const pool = themed?.cardIds
         ? cards.filter((c) => themed.cardIds!.includes(c.id))
         : standard;
-      const copies = Array.from({ length: count }, () => ({
-        ...draw(pool, undefined, odds),
-        id: randomUUID(),
-        level: 1,
-        awakening: 0,
-        locked: false,
-        favorite: false,
-      }));
-      p.copies.push(...copies);
+      const { copies, researchReward } = themed
+        ? {
+            copies: Array.from({ length: count }, () => {
+              const rolled = draw(pool, undefined, odds);
+              return newCopy(rolled.cardId, rolled.holo);
+            }),
+            researchReward: undefined,
+          }
+        : standardDraws(p, pool, count, odds, economy.cardsPerBooster);
+      if (!themed)
+        shopState(p).lastStandard = copies
+          .slice(-economy.cardsPerBooster)
+          .map((copy) => copy.id);
+      addCopies(p, researchReward ? [...copies, researchReward] : copies);
       // Potion bonus : 5 % de chance par booster, en plus des 5 cartes.
       const potions = rollPotions(boosters, randomInt);
       addPotions(p, potions);
-      p.discoveries = [
-        ...new Set([...(p.discoveries ?? []), ...copies.map((c) => c.cardId)]),
-      ];
-      p.holoDiscoveries = [
-        ...new Set([
-          ...(p.holoDiscoveries ?? []),
-          ...copies.filter((c) => c.holo).map((c) => c.cardId),
-        ]),
-      ];
       p.summons += count;
       await recordGuildContribution(db, id, boosters, now);
       const version = (
@@ -197,6 +210,7 @@ export async function mutate(
         cardsPerBooster: economy.cardsPerBooster,
         rateVersion: `${themed?.id ?? 'standard-v2'}${odds.active ? `-${odds.active.kind}` : ''}`,
         potions,
+        ...(researchReward ? { researchReward } : {}),
         ...(themed ? { booster: themed.id } : {}),
         catalogueVersion: version,
         rates: odds.rates,
@@ -221,7 +235,25 @@ export async function mutate(
         const boostKind = payload.item === 'boost-rare' ? 'rare' : 'holo';
         requireFunds(p, boosts[boostKind].cost);
         p.boost = { kind: boostKind, expiresAt: now + boostDuration };
+      } else if (isShopItem(payload.item)) {
+        const item = payload.item;
+        const items = shopState(p);
+        const { inventory } = items;
+        const owned =
+          item === 'cadre-vitrine'
+            ? items.frames
+            : item === 'dos-booster'
+              ? items.backs
+              : undefined;
+        if (owned?.length === 3)
+          throw new Error('Vous avez déjà tous les thèmes.');
+        if ((inventory[item] ?? 0) >= 99)
+          throw new Error('Inventaire plein pour cet objet.');
+        requireFunds(p, shopItems[item].price);
+        inventory[item] = (inventory[item] ?? 0) + 1;
       } else throw new Error('Article inconnu');
+    } else if (kind === 'shop-item') {
+      await applyShopItem(db, id, p, cards, payload, now);
     } else if (kind === 'showcase') {
       const selection = payload.copies;
       if (
@@ -240,7 +272,7 @@ export async function mutate(
       p.showcase = selection;
     } else if (kind === 'mission') {
       const mission = (await playerMissions(db, id, p, new Date(now))).find(
-        (m) => m.id === payload.mission,
+        (m) => m.id === payload.mission || m.claimKey === payload.mission,
       );
       if (!mission?.claimable) throw new Error('Mission non disponible');
       p.claimed.push(mission.claimKey);
@@ -322,12 +354,13 @@ export async function mutate(
         throw new Error(
           'La sélection contient un exemplaire verrouillé, favori ou en vitrine.',
         );
+      const fragments = recycledFragments(p, copies, economy.recycleFragments);
       p.copies = p.copies.filter((c) => !chosen.has(c.id));
-      p.fragments += copies.length * economy.recycleFragments;
+      p.fragments += fragments;
       result = {
         success: true,
         recycled: copies.length,
-        fragments: copies.length * economy.recycleFragments,
+        fragments,
       };
     } else if (kind === 'streak') {
       result = { success: true, ...claimStreak(p, now) };
@@ -335,36 +368,36 @@ export async function mutate(
       result = { success: true, ...drinkPotion(p, payload.kind, now) };
     } else if (kind === 'market') {
       const day = parisDay(now);
-      const offer = marketOffers(day, cards, id).find(
-        (o) => o.slot === payload.slot,
-      );
+      const reservation = reservedOffer(p, now);
+      const offer =
+        payload.slot === 7 && reservation
+          ? reservation.offer
+          : playerMarketOffers(day, cards, id, p).find(
+              (o) => o.slot === payload.slot,
+            );
       if (!offer || payload.day !== day)
         throw new Error(
           'Cette offre n’est plus en vente : le marché a changé.',
         );
       const bought = boughtToday(p.market, day);
-      if (bought.has(offer.slot))
+      const reservedPurchase = payload.slot === 7;
+      const fromToday = !reservedPurchase || reservation?.day === day;
+      if (fromToday && bought.has(offer.slot))
         throw new Error('Offre déjà achetée aujourd’hui.');
-      requireFunds(p, offer.price);
+      requireFunds(p, marketItemPrice(offer, p.items));
+      if (p.items?.discount) delete p.items.discount;
+      if (
+        p.items?.reservation &&
+        (reservedPurchase ||
+          (p.items.reservation.day === day &&
+            p.items.reservation.offer.slot === offer.slot))
+      )
+        delete p.items.reservation;
       if (offer.type === 'card') {
-        const copy = {
-          id: randomUUID(),
-          cardId: offer.cardId,
-          holo: offer.holo,
-          level: 1,
-          awakening: 0,
-          locked: false,
-          favorite: false,
-        };
-        p.copies.push(copy);
-        p.discoveries = [...new Set([...(p.discoveries ?? []), copy.cardId])];
-        if (copy.holo)
-          p.holoDiscoveries = [
-            ...new Set([...(p.holoDiscoveries ?? []), copy.cardId]),
-          ];
+        addCopies(p, [newCopy(offer.cardId, offer.holo)]);
       } else if (offer.type === 'fragments') p.fragments += offer.amount;
       else addPotions(p, [offer.kind]);
-      p.market = { day, bought: [...bought, offer.slot] };
+      if (fromToday) p.market = { day, bought: [...bought, offer.slot] };
       result = { success: true, offer };
     } else if (kind === 'advent') {
       result = {
@@ -412,8 +445,8 @@ export async function mutate(
             throw new Error(
               'Exemplaire protégé : retirez le verrou, le favori ou la vitrine.',
             );
+          p.fragments += recycledFragments(p, [copy], economy.recycleFragments);
           p.copies = p.copies.filter((c) => c.id !== copy.id);
-          p.fragments += economy.recycleFragments;
         } else if (kind === 'upgrade') {
           const card = cards.find((c) => c.id === copy.cardId);
           const levels = payload.levels ?? 1;
@@ -432,9 +465,10 @@ export async function mutate(
           if (copy.awakening >= 5) throw new Error('Éveil maximum atteint');
           const { needed, munny, fragments } = awakeningNeed(copy);
           if (payload.alternative === true) {
-            if (p.fragments < fragments)
-              throw new Error('Fragments insuffisants');
-            p.fragments -= fragments;
+            const cost = awakeningFragments(fragments, p.items);
+            if (p.fragments < cost) throw new Error('Fragments insuffisants');
+            p.fragments -= cost;
+            if (p.items?.catalyst) delete p.items.catalyst;
           } else {
             const duplicates = p.copies
               .filter((c) => awakeningFodder(c, copy, p.showcase ?? []))

@@ -17,6 +17,7 @@ export const cardSchema = z
   .passthrough();
 export type Card = z.infer<typeof cardSchema>;
 export type Copy = {
+  signature?: string;
   id: string;
   cardId: string;
   holo: boolean;
@@ -29,6 +30,7 @@ export type Copy = {
   bonus?: Partial<import('./stats').Stats>;
 };
 export type Player = {
+  items?: import('./shop-items').ShopState;
   auctionNotifications?: boolean;
   wishlist?: string[];
   showcase?: string[];

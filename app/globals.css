@@ -4313,6 +4313,118 @@ progress::-webkit-progress-value {
 .card-club .text-link {
   font-size: 13px;
 }
+.shop-object-filters,
+.shop-object-actions,
+.shop-object-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.shop-object-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+.shop-object {
+  position: relative;
+  background: radial-gradient(ellipse at 18% 0%, #3b2b4a 0%, #222224 58%);
+}
+.shop-object h3,
+.shop-object p {
+  margin: 0;
+}
+.shop-object > p,
+.shop-active-items {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.shop-object-actions {
+  margin-top: auto;
+}
+.shop-object-form,
+.shop-object-form label {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.shop-object-form {
+  padding-top: 6px;
+}
+.shop-object-form select,
+.shop-object-form input {
+  width: 100%;
+  color: inherit;
+  background: #19171d;
+  border: 1px solid #ffffff32;
+  border-radius: 6px;
+  padding: 8px;
+}
+.shop-certificate,
+.shop-profile-album h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shop-album-selection {
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #ffffff32;
+  border-radius: 6px;
+}
+.shop-album-selection > div {
+  max-height: 11rem;
+  overflow: auto;
+}
+.shop-object-form .shop-album-selection label {
+  display: flex;
+  align-items: flex-start;
+  padding-block: 4px;
+}
+.shop-album-selection input[type='checkbox'] {
+  width: auto;
+  flex: none;
+}
+.shop-showcase-framed {
+  position: relative;
+  isolation: isolate;
+  border: 2px solid var(--shop-frame-color, #e8ba74);
+  border-radius: 10px;
+  padding: 4px;
+}
+.shop-showcase-framed::before {
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  content: '';
+  border: 2px solid #e5c4ff;
+  border-radius: inherit;
+  box-shadow: 0 0 16px #b279ed80;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shop-showcase-framed::before {
+    transition: opacity 180ms ease;
+  }
+  .shop-showcase-framed:hover::before {
+    opacity: 1;
+  }
+}
+.shop-custom-card-back .flip-back-sigil .game-item-icon {
+  width: min(52vw, 172px);
+  height: auto;
+  filter: hue-rotate(var(--shop-hue, 0deg));
+}
+.shop-theme-arendelle {
+  --shop-frame-color: #9ce4f9;
+  --shop-hue: 30deg;
+}
+.shop-theme-illusiopolis {
+  --shop-frame-color: #c8a9ff;
+  --shop-hue: 80deg;
+}
 /* Boutons secondaires : fond discret, sans bordure blanche marquée. */
 .card-club .outline {
   border: 1px solid #ffffff14;

@@ -72,11 +72,19 @@ jobs:
       - run: pnpm catalog:import
       - run: pnpm test:integration
       - run: pnpm test:community
+      - run: pnpm test:market
+      - run: pnpm exec tsx --env-file=.env scripts/test-ranking-visibility.ts
       # test:auth démarre l'application avec `next start` : le build doit exister.
       - run: pnpm build
       - run: pnpm test:auth
       - run: pnpm test:admin
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Préparer un aperçu local pour Playwright
+        run: |
+          mkdir -p .local/card-assets/{images,thumbnails}
+          cp public/assets/cards/KH-001.webp .local/card-assets/images/
+          cp public/assets/cards/thumbnails/KH-001.webp .local/card-assets/thumbnails/
+          printf '%s\n' '{"KH-001":{"image":"/api/local-card-assets/KH-001","thumbnail":"/api/local-card-assets/KH-001?size=thumbnail"}}' > .local/card-assets/index.json
       - run: pnpm test:e2e
         env:
           CI: 'true'

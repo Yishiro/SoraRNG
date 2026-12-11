@@ -123,6 +123,33 @@ export default function Missions({
         hebdomadaires le lundi à minuit UTC. La progression est vérifiée par le
         serveur.
       </p>
+      {missions
+        .filter(
+          (mission) =>
+            mission.cycle === 'daily' &&
+            mission.claimKey !==
+              missions.find((entry) => entry.cycle === 'daily')?.claimKey,
+        )
+        .map((mission) => (
+          <div className="mission-row" key={mission.claimKey}>
+            <ItemIcon kind="bon-rattrapage" size={32} />
+            <div>
+              <h3>Mission quotidienne prolongée</h3>
+              <p>
+                {mission.progress} / {mission.target} invocations · jusqu’au{' '}
+                {new Date(mission.resetsAt!).toLocaleString('fr-FR')}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="outline"
+              disabled={!player || busy || !mission.claimable}
+              onClick={() => onClaim(mission.claimKey)}
+            >
+              Récupérer
+            </button>
+          </div>
+        ))}
       {!dailyClaimed && dailyReward()}
       <section aria-label="Quêtes en cours">
         {(['daily', 'weekly', 'permanent'] as const).map((cycle) => {

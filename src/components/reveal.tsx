@@ -18,6 +18,8 @@ import { useOpeningAudio } from './use-opening-audio';
 import { getCardLegend } from '../game/card-legends';
 import { economy, rarities } from '../game/config';
 import type { Card, Copy } from '../game/core';
+import ItemIcon from './item-icon';
+import type { ShopTheme } from '../game/shop-items';
 const colors = [
   '#c9cacc',
   '#70bdff',
@@ -32,6 +34,7 @@ export default function Reveal({
   reduced,
   tone,
   demo = false,
+  customBack,
   onClose,
   baseline = { discoveries: [], owned: {} },
 }: {
@@ -40,6 +43,7 @@ export default function Reveal({
   reduced: boolean;
   tone?: 'gold' | 'violet' | 'silver';
   demo?: boolean;
+  customBack?: ShopTheme;
   onClose: () => void;
   baseline?: RevealBaseline;
 }) {
@@ -243,7 +247,11 @@ export default function Reveal({
                   >
                     <div className="flip-card-rotator">
                       <button
-                        className="flip-card-back"
+                        className={
+                          customBack
+                            ? `flip-card-back shop-custom-card-back shop-theme-${customBack}`
+                            : 'flip-card-back'
+                        }
                         tabIndex={faceUp ? -1 : 0}
                         disabled={faceUp}
                         aria-hidden={faceUp}
@@ -282,8 +290,14 @@ export default function Reveal({
                           SORA<span>RNG</span>
                         </span>
                         <span className="flip-back-sigil">
-                          <Crown size={72} strokeWidth={0.7} />
-                          <Sparkles size={30} strokeWidth={0.8} />
+                          {customBack ? (
+                            <ItemIcon kind="dos-booster" size={220} />
+                          ) : (
+                            <>
+                              <Crown size={72} strokeWidth={0.7} />
+                              <Sparkles size={30} strokeWidth={0.8} />
+                            </>
+                          )}
                         </span>
                         <span className="flip-back-title">
                           CHRONICLES

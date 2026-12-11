@@ -15,10 +15,10 @@ export default function ShopCounter({
   return (
     <section className="panel">
       <h2>Le comptoir des voyageurs</h2>
-      <p>
-        Aucun achat en argent réel. Les objets du catalogue restent des cartes
-        de collection.
-      </p>
+      <p>Les achats se font en Munny, la monnaie du jeu.</p>
+      <a className="text-link" href="#shop-objects-title">
+        Voir les objets de la boutique ↓
+      </a>
       <div className="shop-grid">
         <button
           className="purchase"

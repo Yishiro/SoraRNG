@@ -5,7 +5,7 @@ export type HistoryEntry = {
   kind: string;
   delta: number;
   createdAt: string;
-  result: { copies?: Copy[] };
+  result: { copies?: Copy[]; giftSeal?: string };
 };
 
 export default function AdventureLog({
@@ -22,6 +22,9 @@ export default function AdventureLog({
         history.map((h, i) => (
           <div key={i}>
             <span>{operationLabel(h.kind)}</span>
+            {h.kind === 'donate' && h.result?.giftSeal && (
+              <span>✦ {h.result.giftSeal}</span>
+            )}
             {h.kind === 'summon' && Array.isArray(h.result?.copies) && (
               <button
                 className="text-link"

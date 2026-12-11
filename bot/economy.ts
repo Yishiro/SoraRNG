@@ -18,6 +18,7 @@ import {
 import { FinanceError } from '../src/game/finance';
 import { amountFrom } from '../src/game/finance';
 import { donationConfirmation, readDonation } from './donations';
+import { createHash } from 'node:crypto';
 const names = new Set([
   'solde',
   'double',
@@ -244,8 +245,39 @@ export async function handleEconomy(
       'donate',
       { recipient: gift.recipient, amount: gift.amount },
     );
+    let delivery = '';
+    if (result.giftSeal) {
+      const seal = new EmbedBuilder()
+        .setTitle(`✦ Don scellé · ${money(result.amount!)}`)
+        .setColor(0xa65a93)
+        .setDescription(result.giftSeal)
+        .setFooter({ text: `De la part de ${interaction.user.username}` });
+      if (process.env.DISCORD_SITE_URL?.startsWith('https://'))
+        seal.setThumbnail(
+          new URL(
+            '/assets/items/shop/sceau-don.webp',
+            process.env.DISCORD_SITE_URL,
+          ).href,
+        );
+      try {
+        const recipient = await interaction.client.users.fetch(gift.recipient);
+        await recipient.send({
+          embeds: [seal],
+          allowedMentions: { parse: [] },
+          nonce: createHash('sha256')
+            .update(gift.key)
+            .digest('hex')
+            .slice(0, 25),
+          enforceNonce: true,
+        });
+        delivery = '\nSceau envoyé en message privé.';
+      } catch {
+        delivery =
+          '\nMessage privé indisponible. Le sceau figure dans l’historique du don.';
+      }
+    }
     await interaction.editReply({
-      content: `Don effectué : **${money(result.amount!)}** à <@${gift.recipient}>.\nDisponible : ${money(result.wallet)}.`,
+      content: `Don effectué : **${money(result.amount!)}** à <@${gift.recipient}>.\nDisponible : ${money(result.wallet)}.${delivery}`,
       allowedMentions: mentions,
     });
     await interaction.message.edit({ components: [] }).catch(() => {});
