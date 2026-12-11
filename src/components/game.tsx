@@ -45,6 +45,7 @@ import Trades from './trades';
 import BoostShop from './boost-shop';
 import BlackMarket from './black-market';
 import { summonOdds } from '../game/boosts';
+import { elixirOdds, elixirs, isElixir } from '../game/potions';
 import AuctionMarket from './auction-market';
 import AuctionListing from './auction-listing';
 import CollectorDialog from './collector-dialog';
@@ -383,6 +384,11 @@ export default function Game({ section }: { section: string }) {
         );
         setReveal(result.copies);
         const openingMessages = [];
+        const appliedElixir: unknown = result.elixir;
+        if (isElixir(appliedElixir))
+          openingMessages.push(
+            `${elixirs[appliedElixir].name} appliqué aux cinq premières cartes.`,
+          );
         if (result.researchReward) {
           const reward = cards.find(
             (card) => card.id === result.researchReward.cardId,
@@ -468,7 +474,10 @@ export default function Game({ section }: { section: string }) {
     await requestAction('/api/game', kind, payload);
   }
   const player = data?.state;
-  const openingOdds = summonOdds(player?.boost, now);
+  const openingOdds = elixirOdds(
+    summonOdds(player?.boost, now),
+    player?.elixir,
+  );
   async function financeAction(kind: string, payload: Record<string, unknown>) {
     await requestAction('/api/economy', kind, payload);
   }
@@ -828,7 +837,11 @@ export default function Game({ section }: { section: string }) {
             />
           )}
           {section === 'summon' && (
-            <SummonRates cards={cards} odds={openingOdds} />
+            <SummonRates
+              cards={cards}
+              odds={openingOdds}
+              elixir={player?.elixir}
+            />
           )}
           {section === 'codex' && (
             <>

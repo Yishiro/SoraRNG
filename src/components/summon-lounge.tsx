@@ -13,6 +13,7 @@ import {
 import type { Player } from '../game/core';
 import { economy } from '../game/config';
 import { boosts, type summonOdds } from '../game/boosts';
+import { elixirs } from '../game/potions';
 import BoosterPack from './booster-pack';
 const modes = [
   { id: 'single', label: 'Un booster', count: 1, tone: 'gold' },
@@ -199,6 +200,11 @@ export default function SummonLounge({
               <span>
                 {boosts[odds.active.kind].name} ·{' '}
                 {Math.ceil((odds.active.expiresAt - now) / 60000)} min restantes
+              </span>
+            )}
+            {player?.elixir && (
+              <span>
+                {elixirs[player.elixir].name} · premier booster uniquement
               </span>
             )}
             <span>5 cartes par booster. Aucune rareté garantie.</span>

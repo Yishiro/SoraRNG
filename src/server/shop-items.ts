@@ -52,12 +52,13 @@ export function standardDraws(
   count: number,
   odds: Parameters<typeof draw>[2],
   packSize: number,
+  firstPackOdds = odds,
 ) {
   const items = player.items;
   const copies: Copy[] = [];
   const known = discoveryIds(player);
-  const rolls = Array.from({ length: count }, () =>
-    draw(cards, undefined, odds),
+  const rolls = Array.from({ length: count }, (_, index) =>
+    draw(cards, undefined, index < packSize ? firstPackOdds : odds),
   );
   const byId = new Map(cards.map((card) => [card.id, card]));
   const firstPack = rolls.slice(0, packSize);

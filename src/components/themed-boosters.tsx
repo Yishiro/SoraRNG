@@ -8,6 +8,7 @@ import {
   visibleThemedBoosters,
 } from '../game/themed-boosters';
 import BoosterPack from './booster-pack';
+import { elixirOdds, elixirs } from '../game/potions';
 
 const monthFmt = new Intl.DateTimeFormat('fr-FR', {
   month: 'long',
@@ -42,7 +43,10 @@ export default function ThemedBoosters({
     <>
       {boosters.map((b) => {
         const s = themedStatus(b, now);
-        const odds = themedOdds(b, player?.boost, now);
+        const odds = elixirOdds(
+          themedOdds(b, player?.boost, now),
+          player?.elixir,
+        );
         const last = new Date(s.end - 1);
         return (
           <section
@@ -72,6 +76,13 @@ export default function ThemedBoosters({
                   </div>
                 ))}
               </dl>
+              {player?.elixir && s.active && (
+                <p>
+                  {elixirs[player.elixir].name} · premier booster ·{' '}
+                  {(odds.holoRate / 100).toLocaleString('fr-FR')} % de finition
+                  holographique par carte.
+                </p>
+              )}
               {s.active ? (
                 <div className="themed-actions">
                   <button

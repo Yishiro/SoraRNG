@@ -4,6 +4,7 @@ import type { BoostKind } from './boosts';
 import type { Card, Player } from './core';
 import { isStandardCardId } from './event-cards';
 import { parisDay } from './streak';
+import { elixirKinds, elixirs, type PotionKind } from './potions';
 
 export const blackMarket = {
   cardOffers: 3,
@@ -18,7 +19,7 @@ export const blackMarket = {
 export type MarketOffer =
   | { slot: number; type: 'card'; cardId: string; holo: boolean; price: number }
   | { slot: number; type: 'fragments'; amount: number; price: number }
-  | { slot: number; type: 'potion'; kind: BoostKind; price: number };
+  | { slot: number; type: 'potion'; kind: PotionKind; price: number };
 
 // Aléa déterministe à partir du jour et du joueur : chacun a son étal, et le
 // serveur retrouve exactement celui que le joueur voit.
@@ -122,6 +123,11 @@ export function playerMarketOffers(
       `extra:${id}`,
     ).find((offer) => offer.type === 'card');
     if (extra) offers.push({ ...extra, slot: 6 });
+  }
+  const elixirRoll = seeded(day, `elixir:${id}`)(20);
+  if (elixirRoll < elixirKinds.length) {
+    const kind = elixirKinds[elixirRoll];
+    offers.push({ slot: 8, type: 'potion', kind, price: elixirs[kind].price });
   }
   return offers;
 }

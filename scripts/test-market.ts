@@ -7,7 +7,9 @@ import { readFile } from 'node:fs/promises';
 import { Pool } from 'pg';
 import { applyTestMigrations } from './lib/test-migrations';
 import type { Player } from '../src/game/core';
-import { marketOffers } from '../src/game/black-market';
+import { marketOffers, playerMarketOffers } from '../src/game/black-market';
+import { isElixir } from '../src/game/potions';
+import { holoRate, rates } from '../src/game/config';
 import { parisDay } from '../src/game/streak';
 import { dropPoints } from '../src/game/drop-ranking';
 import { themedBoosters, themedStatus } from '../src/game/themed-boosters';
@@ -143,8 +145,74 @@ try {
       expected,
     );
   }
+  // Les élixirs sont vendus dans un emplacement séparé et ne se cumulent pas.
+  const elixirBuyer = Array.from(
+    { length: 300 },
+    (_, i) => `${prefix}-elixir-${i}`,
+  ).find((id) =>
+    playerMarketOffers(day, cards, id).some(
+      (offer) => offer.type === 'potion' && offer.kind === 'roi-des-cartes',
+    ),
+  );
+  assert.ok(elixirBuyer);
+  const elixirOffer = playerMarketOffers(day, cards, elixirBuyer).find(
+    (offer) => offer.type === 'potion' && isElixir(offer.kind),
+  )!;
+  await ensurePlayer(elixirBuyer, 'Élixirs');
+  await setState(elixirBuyer, {
+    munny: 50000,
+    potions: { prisme: 1, rare: 1 },
+  });
+  const drinkKey = randomUUID();
+  await mutate(elixirBuyer, randomUUID(), 'market', {
+    slot: elixirOffer.slot,
+    day,
+  });
+  assert.equal((await state(elixirBuyer)).munny, 50000 - elixirOffer.price);
+  await mutate(elixirBuyer, drinkKey, 'potion', { kind: 'roi-des-cartes' });
+  await mutate(elixirBuyer, drinkKey, 'potion', { kind: 'roi-des-cartes' });
+  assert.equal((await state(elixirBuyer)).potions?.['roi-des-cartes'], 0);
+  await assert.rejects(
+    mutate(elixirBuyer, randomUUID(), 'potion', { kind: 'prisme' }),
+    /déjà prêt/,
+  );
+  await assert.rejects(
+    mutate(elixirBuyer, randomUUID(), 'potion', { kind: 'rare' }),
+    /déjà prêt/,
+  );
+  await assert.rejects(
+    mutate(elixirBuyer, randomUUID(), 'shop', { item: 'boost-holo' }),
+    /déjà prêt/,
+  );
+  await assert.rejects(
+    mutate(elixirBuyer, randomUUID(), 'summon', { mode: 'ticket' }),
+    /Ticket insuffisant/,
+  );
+  assert.equal((await state(elixirBuyer)).elixir, 'roi-des-cartes');
+  const openKey = randomUUID();
+  const payload = { mode: 'multi' };
+  const opening = await mutate(elixirBuyer, openKey, 'summon', payload);
+  assert.deepEqual(
+    opening,
+    await mutate(elixirBuyer, openKey, 'summon', payload),
+  );
+  assert.equal(opening.boostedBoosters, 1);
+  assert.deepEqual(opening.rates, [8680, 560, 280, 360, 108, 12]);
+  assert.deepEqual(opening.remainingOdds, { rates, holoRate });
+  assert.equal((await state(elixirBuyer)).elixir, undefined);
+  await mutate(elixirBuyer, randomUUID(), 'potion', { kind: 'prisme' });
+  const prism = await mutate(elixirBuyer, randomUUID(), 'summon', {
+    mode: 'single',
+  });
+  assert.equal(prism.holoRate, 500);
+  assert.deepEqual(prism.rates, rates);
+  const regular = await mutate(elixirBuyer, randomUUID(), 'summon', {
+    mode: 'single',
+  });
+  assert.equal(regular.holoRate, holoRate);
+  assert.equal(regular.elixir, undefined);
   console.log(
-    'PASS: marché noir (achat unique, clé rejouée, fonds), potions (achat, boisson, une à la fois, bonus des boosters) et classement des drops.',
+    'PASS: marché noir, potions, élixirs sur un seul booster et classement des drops.',
   );
 } finally {
   await pool.end();

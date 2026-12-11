@@ -2,13 +2,16 @@ import type { Card } from '../game/core';
 import type { summonOdds } from '../game/boosts';
 import { rarities } from '../game/config';
 import { standardCards } from '../game/event-cards';
+import { elixirs, type Elixir } from '../game/potions';
 
 export default function SummonRates({
   cards: all,
   odds,
+  elixir,
 }: {
   cards: Card[];
   odds: ReturnType<typeof summonOdds>;
+  elixir?: Elixir;
 }) {
   const cards = standardCards(all);
   return (
@@ -25,9 +28,11 @@ export default function SummonRates({
         </p>
       )}
       <h3>
-        {odds.active
-          ? 'Probabilités avec le boost actif'
-          : 'Probabilités · Standard v2'}
+        {elixir
+          ? `${elixirs[elixir].name} · premier booster`
+          : odds.active
+            ? 'Probabilités avec le boost actif'
+            : 'Probabilités · Standard v2'}
       </h3>
       <div className="rates">
         {rarities.map((r, i) => (

@@ -85,7 +85,7 @@ export const voiceLockCommand = new SlashCommandBuilder()
 export class VoiceLocks {
   private locks = new Map<string, VoiceLock>();
   private warned = new Set<string>();
-  private moving = new Map<string, number>();
+  private moving = new Map<string, { pending: boolean }>();
 
   constructor(
     private db: Pool,
@@ -122,9 +122,14 @@ export class VoiceLocks {
     if (!target) return;
     // Un seul déplacement à la fois par membre, pour éviter les rafales.
     const k = this.key(state.guild.id, state.id);
-    const now = Date.now();
-    if ((this.moving.get(k) ?? 0) > now - 1500) return;
-    this.moving.set(k, now);
+    const currentMove = this.moving.get(k);
+    if (currentMove) {
+      currentMove.pending = true;
+      return;
+    }
+    const move = { pending: false };
+    this.moving.set(k, move);
+    const started = Date.now();
     try {
       await state.setChannel(target, 'Verrou vocal');
       this.warned.delete(k);
@@ -135,12 +140,23 @@ export class VoiceLocks {
           'Verrou vocal : déplacement impossible (permission « Déplacer des membres » ou salon introuvable).',
         );
       }
+    } finally {
+      setTimeout(
+        () => {
+          this.moving.delete(k);
+          if (!move.pending) return;
+          const latest = state.guild.voiceStates.cache.get(state.id);
+          if (latest) void this.enforce(latest);
+        },
+        Math.max(0, 1500 - (Date.now() - started)),
+      ).unref();
     }
   }
 
   // À brancher sur Events.VoiceStateUpdate.
-  async onVoiceState(_before: VoiceState, after: VoiceState) {
-    if (after.channelId) await this.enforce(after);
+  async onVoiceState(before: VoiceState, after: VoiceState) {
+    if (before.channelId !== after.channelId && after.channelId)
+      await this.enforce(after);
   }
 
   async handle(interaction: Interaction) {

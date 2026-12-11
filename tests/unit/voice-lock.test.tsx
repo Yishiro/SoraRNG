@@ -41,12 +41,15 @@ function fakeDb() {
   };
 }
 function fakeState(channelId: string | null, userId = TARGET) {
-  return {
+  const cache = new Map<string, { channelId: string | null }>();
+  const state = {
     id: userId,
     channelId,
-    guild: { id: GUILD },
+    guild: { id: GUILD, voiceStates: { cache } },
     setChannel: vi.fn(async () => {}),
   };
+  cache.set(userId, state);
+  return state;
 }
 function fakeCommand(
   userId: string,
@@ -111,18 +114,16 @@ describe('verrou vocal', () => {
   it('poser, ramener à chaque entrée, lister, retirer', async () => {
     const { db, locks } = setup();
     const already = fakeState(VOICE_B);
-    await locks.handle(
-      fakeCommand(OWNER, 'poser', { state: already }) as never,
-    );
-    expect(db.rows).toEqual([
-      { guildId: GUILD, userId: TARGET, channelId: VOICE_A },
-    ]);
-    // Déjà en vocal ailleurs : déplacé immédiatement.
-    expect(already.setChannel).toHaveBeenCalledWith(VOICE_A, 'Verrou vocal');
-    // Il rejoint un autre salon plus tard : ramené.
     vi.useFakeTimers();
     try {
-      vi.setSystemTime(Date.now() + 5000);
+      await locks.handle(
+        fakeCommand(OWNER, 'poser', { state: already }) as never,
+      );
+      expect(db.rows).toEqual([
+        { guildId: GUILD, userId: TARGET, channelId: VOICE_A },
+      ]);
+      expect(already.setChannel).toHaveBeenCalledWith(VOICE_A, 'Verrou vocal');
+      await vi.advanceTimersByTimeAsync(1500);
       const moved = fakeState(VOICE_B);
       await locks.onVoiceState(fakeState(null) as never, moved as never);
       expect(moved.setChannel).toHaveBeenCalledWith(VOICE_A, 'Verrou vocal');
@@ -146,6 +147,35 @@ describe('verrou vocal', () => {
     await locks.onVoiceState(fakeState(null) as never, after as never);
     expect(after.setChannel).not.toHaveBeenCalled();
   });
+
+  it.each(['connecté', 'déconnecté', 'libéré'])(
+    'revérifie un changement rapide quand le membre est %s',
+    async (status) => {
+      vi.useFakeTimers();
+      try {
+        const { locks } = setup();
+        const first = fakeState(VOICE_B);
+        await locks.handle(
+          fakeCommand(OWNER, 'poser', { state: first }) as never,
+        );
+        const latest = fakeState(VOICE_B);
+        first.guild.voiceStates.cache.set(TARGET, latest);
+        await locks.onVoiceState(fakeState(VOICE_A) as never, latest as never);
+        expect(latest.setChannel).not.toHaveBeenCalled();
+
+        if (status === 'déconnecté') latest.channelId = null;
+        if (status === 'libéré')
+          await locks.handle(fakeCommand(OWNER, 'retirer') as never);
+
+        await vi.advanceTimersByTimeAsync(1500);
+        expect(latest.setChannel).toHaveBeenCalledTimes(
+          status === 'connecté' ? 1 : 0,
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 
   it('commande masquée aux non-administrateurs, hors messages privés', () => {
     const json = voiceLockCommand.toJSON();

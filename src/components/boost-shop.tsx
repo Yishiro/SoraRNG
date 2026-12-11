@@ -2,7 +2,12 @@ import ItemIcon from './item-icon';
 import Link from 'next/link';
 import type { Player } from '../game/core';
 import { boosts, summonOdds, type BoostKind } from '../game/boosts';
-import { potionCount } from '../game/potions';
+import {
+  elixirs,
+  elixirKinds,
+  potionCount,
+  type PotionKind,
+} from '../game/potions';
 
 export default function BoostShop({
   player,
@@ -15,7 +20,7 @@ export default function BoostShop({
   busy: boolean;
   now: number;
   onBuy: (kind: BoostKind) => void;
-  onDrink: (kind: BoostKind) => void;
+  onDrink: (kind: PotionKind) => void;
 }) {
   const { active } = summonOdds(player?.boost, now);
   return (
@@ -49,7 +54,7 @@ export default function BoostShop({
                 disabled={
                   !player ||
                   busy ||
-                  Boolean(active) ||
+                  Boolean(active || player.elixir) ||
                   player.munny < boost.cost
                 }
                 onClick={() => onBuy(kind)}
@@ -60,7 +65,9 @@ export default function BoostShop({
                 <button
                   className="text-link potion-drink"
                   disabled={
-                    busy || Boolean(active) || potionCount(player, kind) < 1
+                    busy ||
+                    Boolean(active || player.elixir) ||
+                    potionCount(player, kind) < 1
                   }
                   onClick={() => onDrink(kind)}
                 >
@@ -70,6 +77,43 @@ export default function BoostShop({
             </div>
           );
         })}
+      </div>
+      <h3>Élixirs de chance</h3>
+      <p>
+        En vente occasionnellement au marché noir. L’effet s’applique aux cinq
+        cartes du prochain booster, y compris si vous ouvrez un coffret de dix.
+      </p>
+      {player?.elixir && (
+        <p role="status">
+          {elixirs[player.elixir].name} prêt pour votre prochain booster.
+        </p>
+      )}
+      <div className="shop-grid">
+        {elixirKinds.map((kind) => (
+          <div
+            className={`purchase boost-tile${player?.elixir === kind ? ' active' : ''}`}
+            key={kind}
+          >
+            <ItemIcon kind={kind} size={72} />
+            <strong>{elixirs[kind].name}</strong>
+            <span>{elixirs[kind].description}</span>
+            {player && (
+              <button
+                className="outline"
+                type="button"
+                aria-label={`Boire : ${elixirs[kind].name}`}
+                disabled={
+                  busy ||
+                  Boolean(active || player.elixir) ||
+                  potionCount(player, kind) < 1
+                }
+                onClick={() => onDrink(kind)}
+              >
+                Boire ({potionCount(player, kind)} en stock)
+              </button>
+            )}
+          </div>
+        ))}
       </div>
       <Link href="/summon" className="text-link">
         Voir les probabilités d’ouverture

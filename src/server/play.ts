@@ -24,7 +24,12 @@ import {
 } from '../game/themed-boosters';
 import { claimStreak, parisDay } from '../game/streak';
 import { openAdventGift } from '../game/advent';
-import { addPotions, drinkPotion, rollPotions } from '../game/potions';
+import {
+  addPotions,
+  drinkPotion,
+  elixirOdds,
+  rollPotions,
+} from '../game/potions';
 import {
   boughtToday,
   playerMarketOffers,
@@ -176,19 +181,33 @@ export async function mutate(
       const odds = themed
         ? themedOdds(themed, p.boost, now)
         : summonOdds(p.boost, now);
+      const elixir = p.elixir;
+      const firstOdds = elixirOdds(odds, elixir);
       // Booster standard : les 150 cartes de base seulement (taux inchangés).
       const pool = themed?.cardIds
         ? cards.filter((c) => themed.cardIds!.includes(c.id))
         : standard;
       const { copies, researchReward } = themed
         ? {
-            copies: Array.from({ length: count }, () => {
-              const rolled = draw(pool, undefined, odds);
+            copies: Array.from({ length: count }, (_, index) => {
+              const rolled = draw(
+                pool,
+                undefined,
+                index < economy.cardsPerBooster ? firstOdds : odds,
+              );
               return newCopy(rolled.cardId, rolled.holo);
             }),
             researchReward: undefined,
           }
-        : standardDraws(p, pool, count, odds, economy.cardsPerBooster);
+        : standardDraws(
+            p,
+            pool,
+            count,
+            odds,
+            economy.cardsPerBooster,
+            firstOdds,
+          );
+      delete p.elixir;
       if (!themed)
         shopState(p).lastStandard = copies
           .slice(-economy.cardsPerBooster)
@@ -208,13 +227,27 @@ export async function mutate(
         copies,
         boosterCount: boosters,
         cardsPerBooster: economy.cardsPerBooster,
-        rateVersion: `${themed?.id ?? 'standard-v2'}${odds.active ? `-${odds.active.kind}` : ''}`,
+        rateVersion: `${themed?.id ?? 'standard-v2'}${elixir ? `-${elixir}` : odds.active ? `-${odds.active.kind}` : ''}`,
         potions,
         ...(researchReward ? { researchReward } : {}),
         ...(themed ? { booster: themed.id } : {}),
         catalogueVersion: version,
-        rates: odds.rates,
-        holoRate: odds.holoRate,
+        rates: firstOdds.rates,
+        holoRate: firstOdds.holoRate,
+        ...(elixir
+          ? {
+              elixir,
+              boostedBoosters: 1,
+              ...(boosters > 1
+                ? {
+                    remainingOdds: {
+                      rates: odds.rates,
+                      holoRate: odds.holoRate,
+                    },
+                  }
+                : {}),
+            }
+          : {}),
         ...(odds.active ? { boost: odds.active } : {}),
       };
     } else if (kind === 'shop') {
@@ -228,6 +261,10 @@ export async function mutate(
         payload.item === 'boost-rare' ||
         payload.item === 'boost-holo'
       ) {
+        if (p.elixir)
+          throw new Error(
+            'Un élixir est déjà prêt pour votre prochain booster.',
+          );
         if (summonOdds(p.boost, now).active)
           throw new Error(
             'Un boost est déjà actif. Attendez sa fin avant le prochain achat.',

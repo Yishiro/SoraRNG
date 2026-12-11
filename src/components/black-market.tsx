@@ -9,7 +9,7 @@ import {
   nextMarketReset,
   type MarketOffer,
 } from '../game/black-market';
-import { potionNames } from '../game/potions';
+import { isElixir, potionNames } from '../game/potions';
 import { parisDay } from '../game/streak';
 import { marketItemPrice, shopItems } from '../game/shop-items';
 import GameCard from './game-card';
@@ -181,7 +181,9 @@ export default function BlackMarket({
               <small>
                 {offer.type === 'fragments'
                   ? 'Pour améliorer vos cartes'
-                  : 'À boire quand vous voulez · 30 min'}
+                  : isElixir(offer.kind)
+                    ? 'À boire quand vous voulez · 1 booster'
+                    : 'À boire quand vous voulez · 30 min'}
               </small>
             </span>
             {buyButton(offer)}
