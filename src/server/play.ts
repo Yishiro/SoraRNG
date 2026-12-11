@@ -24,6 +24,7 @@ import {
 } from '../game/themed-boosters';
 import { claimStreak, parisDay } from '../game/streak';
 import { openAdventGift } from '../game/advent';
+import { openingEffects } from '../game/active-effects';
 import {
   addPotions,
   drinkPotion,
@@ -178,6 +179,15 @@ export async function mutate(
         if (p.tickets < 1) throw new Error('Ticket insuffisant');
         p.tickets--;
       } else requireFunds(p, boosters * (themed?.cost ?? economy.summon));
+      // Effets actifs au moment de l'ouverture, avant qu'ils ne soient
+      // consommés : affichés sur l'écran de révélation.
+      const names = new Map(cards.map((c) => [c.id, c.name]));
+      const effects = openingEffects(
+        p,
+        now,
+        Boolean(themed),
+        (id) => names.get(id) ?? id,
+      ).map((e) => e.label);
       const odds = themed
         ? themedOdds(themed, p.boost, now)
         : summonOdds(p.boost, now);
@@ -229,6 +239,7 @@ export async function mutate(
         cardsPerBooster: economy.cardsPerBooster,
         rateVersion: `${themed?.id ?? 'standard-v2'}${elixir ? `-${elixir}` : odds.active ? `-${odds.active.kind}` : ''}`,
         potions,
+        ...(effects.length ? { effects } : {}),
         ...(researchReward ? { researchReward } : {}),
         ...(themed ? { booster: themed.id } : {}),
         catalogueVersion: version,

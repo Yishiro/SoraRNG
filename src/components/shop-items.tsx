@@ -14,6 +14,7 @@ import {
   type ShopTheme,
 } from '../game/shop-items';
 import ItemIcon from './item-icon';
+import { activeEffects } from '../game/active-effects';
 
 export default function ShopItems({
   player,
@@ -22,6 +23,7 @@ export default function ShopItems({
   now,
   onBuy,
   onUse,
+  inventory = false,
 }: {
   player?: Player;
   cards: Card[];
@@ -29,41 +31,38 @@ export default function ShopItems({
   now: number;
   onBuy: (item: ShopItem) => void;
   onUse: (payload: Record<string, unknown>) => void;
+  // Inventaire : seulement les objets possédés, sans bouton d'achat.
+  inventory?: boolean;
 }) {
   const [selected, setSelected] = useState<ShopItem | null>(null);
   const [group, setGroup] = useState<string>('Tous');
   const items = player?.items;
-  const groups = [
-    'Tous',
-    ...new Set(shopItemIds.map((id) => shopItems[id].group)),
-  ];
+  const owned = (id: ShopItem) =>
+    (items?.inventory[id] ?? 0) > 0 ||
+    Boolean(
+      (id === 'cadre-vitrine' && items?.frames?.length) ||
+      (id === 'dos-booster' && items?.backs?.length),
+    );
+  const listed = inventory ? shopItemIds.filter(owned) : shopItemIds;
+  const groups = ['Tous', ...new Set(listed.map((id) => shopItems[id].group))];
   const byId = new Map(cards.map((card) => [card.id, card]));
   const model = (id: string) => byId.get(id)?.name ?? id;
   const quantity = (id: ShopItem) => items?.inventory[id] ?? 0;
-  const active = [
-    items?.world && `Charme · ${items.world}`,
-    items?.compass && 'Boussole active',
-    items?.unique && 'Scellé actif',
-    items?.mirror && `Miroir · ${model(items.mirror)}`,
-    items?.research &&
-      `Recherche · ${model(items.research.cardId)} · ${items.research.remaining} boosters restants`,
-    items?.catalyst && 'Catalyseur actif',
-    items?.recycle && `Recyclage · ${items.recycle} doublons restants`,
-    items?.discount && 'Remise active',
-    items?.extension &&
-      now &&
-      items.extension.until > now &&
-      `Mission quotidienne prolongée · jusqu’au ${new Date(items.extension.until).toLocaleDateString('fr-FR')}`,
-    items?.gift && 'Sceau prêt pour le prochain don',
-    items?.back && `Dos de booster · ${shopThemes[items.back]}`,
-  ].filter(Boolean);
+  const active = activeEffects(player, now, model)
+    .filter(
+      (effect) =>
+        !effect.id.startsWith('boost-') && !effect.id.startsWith('elixir-'),
+    )
+    .map((effect) => effect.label);
 
   return (
     <section
       className="panel shop-objects"
       aria-labelledby="shop-objects-title"
     >
-      <h2 id="shop-objects-title">Objets de la boutique</h2>
+      <h2 id="shop-objects-title">
+        {inventory ? 'Objets' : 'Objets de la boutique'}
+      </h2>
       <div className="shop-object-filters" role="group" aria-label="Catégories">
         {groups.map((name) => (
           <button
@@ -80,7 +79,7 @@ export default function ShopItems({
           </button>
         ))}
       </div>
-      {active.length > 0 && (
+      {!inventory && active.length > 0 && (
         <p className="shop-active-items">{active.join(' · ')}</p>
       )}
       {items?.mission && (
@@ -127,7 +126,12 @@ export default function ShopItems({
         </div>
       )}
       <div className="shop-grid shop-object-grid">
-        {shopItemIds
+        {inventory && !listed.length && (
+          <p className="ranking-note">
+            Aucun objet pour l’instant. Ils s’achètent dans la Boutique.
+          </p>
+        )}
+        {listed
           .filter((id) => group === 'Tous' || shopItems[id].group === group)
           .map((id) => {
             const item = shopItems[id];
@@ -150,7 +154,7 @@ export default function ShopItems({
                   </small>
                 )}
                 <div className="shop-object-actions">
-                  {id === 'boussole-codex' ? (
+                  {inventory ? null : id === 'boussole-codex' ? (
                     <a href="#black-market-title">Disponible au marché noir</a>
                   ) : (
                     <button

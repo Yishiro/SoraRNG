@@ -7,6 +7,7 @@ const sections = [
   'codex',
   'upgrade',
   'shop',
+  'inventory',
   'missions',
   'settings',
   'trade',

@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 import type { Player } from '../game/core';
 import { economy } from '../game/config';
-import { boosts, type summonOdds } from '../game/boosts';
-import { elixirs } from '../game/potions';
+import type { summonOdds } from '../game/boosts';
+import { activeEffects } from '../game/active-effects';
 import BoosterPack from './booster-pack';
 const modes = [
   { id: 'single', label: 'Un booster', count: 1, tone: 'gold' },
@@ -28,8 +28,10 @@ export default function SummonLounge({
   pending = false,
   ready,
   onSummon,
+  cardName = (id) => id,
 }: {
   player: Player | undefined;
+  cardName?: (id: string) => string;
   odds: ReturnType<typeof summonOdds>;
   now: number;
   busy: boolean;
@@ -196,17 +198,14 @@ export default function SummonLounge({
               ✧ {(odds.holoRate / 100).toLocaleString('fr-FR')} % de finition
               holographique
             </span>
-            {odds.active && (
-              <span>
-                {boosts[odds.active.kind].name} ·{' '}
-                {Math.ceil((odds.active.expiresAt - now) / 60000)} min restantes
-              </span>
-            )}
-            {player?.elixir && (
-              <span>
-                {elixirs[player.elixir].name} · premier booster uniquement
-              </span>
-            )}
+            {activeEffects(player, now, cardName)
+              .filter((effect) => effect.scope !== 'other')
+              .map((effect) => (
+                <span key={effect.id} className="lounge-effect">
+                  ✨ {effect.label}
+                  {effect.scope === 'standard' ? ' · booster standard' : ''}
+                </span>
+              ))}
             <span>5 cartes par booster. Aucune rareté garantie.</span>
             <span>Cartes sauvegardées avant leur révélation.</span>
           </div>

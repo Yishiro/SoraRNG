@@ -95,6 +95,30 @@ try {
   );
   assert.equal((await state(a)).potions?.holo, 1);
 
+  // Effets affichés à l'ouverture (joueur b, pour ne pas fausser le
+  // classement des drops du joueur a) : élixir et Boussole figés dans le
+  // résultat, puis consommés par ce booster standard.
+  const before3 = await state(b);
+  await setState(b, {
+    munny: 10000,
+    boost: undefined,
+    elixir: 'prisme',
+    items: { ...(before3.items ?? { inventory: {} }), compass: true },
+  });
+  const opened = (await mutate(b, randomUUID(), 'summon', {
+    mode: 'single',
+  })) as { effects?: string[] };
+  assert.ok(opened.effects?.some((e) => e.startsWith('Élixir du Prisme')));
+  assert.ok(opened.effects?.includes('Boussole du Codex'));
+  const after3 = await state(b);
+  assert.equal(after3.elixir, undefined);
+  assert.equal(after3.items?.compass, undefined);
+  // Sans effet actif, le résultat n'en annonce aucun.
+  const plain = (await mutate(b, randomUUID(), 'summon', {
+    mode: 'single',
+  })) as { effects?: string[] };
+  assert.equal(plain.effects, undefined);
+
   // 3. Potions bonus des boosters : le compte suit les résultats.
   await setState(a, { boost: undefined });
   const p0 = (await state(a)).potions ?? {};

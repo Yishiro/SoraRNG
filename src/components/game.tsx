@@ -28,6 +28,7 @@ import {
   RotateCcw,
   Swords,
   Gift,
+  Backpack,
 } from 'lucide-react';
 import type { Card, Copy, Player } from '../game/core';
 import {
@@ -81,6 +82,7 @@ import type { QuestStatus } from '../game/quests';
 import SummonRates from './summon-rates';
 import ShopCounter from './shop-counter';
 import ShopItems from './shop-items';
+import Inventory from './inventory';
 import SettingsPanel from './settings-panel';
 import AdventureLog, { type HistoryEntry } from './adventure-log';
 import SessionKeeper from './session-keeper';
@@ -113,6 +115,7 @@ const pageDescriptions: Record<string, string> = {
     'Vendez vos cartes et enchérissez sur celles des autres collectionneurs.',
   missions: 'Consultez vos objectifs et récupérez les récompenses disponibles.',
   shop: 'Échangez vos Munny contre des tickets et des fragments.',
+  inventory: 'Tous vos objets, potions et élixirs, et les effets en cours.',
   advent: 'Un cadeau à choisir chaque jour, et le grand cadeau le 24 décembre.',
   arena:
     'Composez votre équipe et affrontez les défenses des autres joueurs de votre ligue.',
@@ -153,6 +156,7 @@ const nav = [
   ['guild', 'Guilde', Users],
   ['worlds', 'Carnet des mondes', MapIcon],
   ['shop', 'Boutique', ShoppingBag],
+  ['inventory', 'Inventaire', Backpack],
   ['missions', 'Missions', ScrollText],
   ['arena', 'Arène', Swords],
   ['leaderboards', 'Classements', Trophy],
@@ -208,6 +212,7 @@ export default function Game({ section }: { section: string }) {
   });
   const [mobile, setMobile] = useState(false);
   const [reveal, setReveal] = useState<Copy[]>([]);
+  const [revealEffects, setRevealEffects] = useState<string[]>([]);
   const [demoReveal, setDemoReveal] = useState(false);
   const [revealTone, setRevealTone] = useState<'gold' | 'violet' | 'silver'>(
     'gold',
@@ -382,6 +387,7 @@ export default function Game({ section }: { section: string }) {
             ? 'violet'
             : 'gold',
         );
+        setRevealEffects(Array.isArray(result.effects) ? result.effects : []);
         setReveal(result.copies);
         const openingMessages = [];
         const appliedElixir: unknown = result.elixir;
@@ -821,6 +827,7 @@ export default function Game({ section }: { section: string }) {
               )}
               ready={baseCards.length === 150}
               onSummon={(mode) => void act('summon', { mode })}
+              cardName={(id) => cards.find((c) => c.id === id)?.name ?? id}
             />
           )}
           {section === 'summon' && (
@@ -1186,6 +1193,19 @@ export default function Game({ section }: { section: string }) {
               onUse={(payload) => void act('shop-item', payload)}
             />
           )}
+          {section === 'inventory' &&
+            (player ? (
+              <Inventory
+                player={player}
+                cards={cards}
+                busy={busy}
+                now={now}
+                onDrink={(kind) => void act('potion', { kind })}
+                onUse={(payload) => void act('shop-item', payload)}
+              />
+            ) : (
+              <p>Connectez-vous avec Discord pour voir votre inventaire.</p>
+            ))}
           {section === 'missions' && player && (
             <Quests
               quests={data?.quests ?? []}
@@ -1406,6 +1426,7 @@ export default function Game({ section }: { section: string }) {
       )}
       {reveal.length > 0 && (
         <Reveal
+          effects={revealEffects}
           copies={reveal}
           baseline={openingBaseline}
           cards={cards}

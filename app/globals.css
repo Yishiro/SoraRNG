@@ -9699,3 +9699,72 @@ a.workshop-chip {
   color: var(--muted);
   font-size: 13px;
 }
+
+/* Effets actifs pendant l'ouverture des boosters. */
+.opening-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.opening-effects li {
+  padding: 4px 10px;
+  border: 1px solid #e9c46a66;
+  border-radius: 999px;
+  background: #e9c46a14;
+  color: #f6dc8f;
+  font-size: 12px;
+}
+.opening-effects .opening-effects-title {
+  border-color: transparent;
+  background: none;
+  font-weight: 700;
+}
+.lounge-effect {
+  color: #f6dc8f;
+}
+
+/* Inventaire. */
+.inventory-effect-list,
+.inventory-potions {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.inventory-effect-list li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid #ffffff14;
+  border-left: 3px solid #e9c46a;
+  border-radius: 8px;
+  background: #ffffff06;
+}
+.inventory-effect-list li.scope-other {
+  border-left-color: #9fc5ff;
+}
+.inventory-effect-list small,
+.inventory-potions small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.inventory-potions li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  background: #ffffff06;
+}
+.inventory-potions span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}

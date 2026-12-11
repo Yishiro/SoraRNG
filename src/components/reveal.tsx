@@ -37,6 +37,7 @@ export default function Reveal({
   customBack,
   onClose,
   baseline = { discoveries: [], owned: {} },
+  effects = [],
 }: {
   copies: Copy[];
   cards: Card[];
@@ -46,6 +47,7 @@ export default function Reveal({
   customBack?: ShopTheme;
   onClose: () => void;
   baseline?: RevealBaseline;
+  effects?: string[];
 }) {
   const [phase, setPhase] = useState(reduced ? 'cards' : 'sealed');
   const [shown, setShown] = useState<string[]>([]);
@@ -186,6 +188,14 @@ export default function Reveal({
               : 'Collection sauvegardée'}
           </span>
         </div>
+        {effects.length > 0 && (
+          <ul className="opening-effects" aria-label="Effets actifs">
+            <li className="opening-effects-title">✨ Effets actifs</li>
+            {effects.map((effect) => (
+              <li key={effect}>{effect}</li>
+            ))}
+          </ul>
+        )}
         {phase !== 'cards' ? (
           <PackOpening
             count={Math.min(copies.length, economy.cardsPerBooster)}
