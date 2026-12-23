@@ -78,9 +78,10 @@ test('collection is public while profile responses stay private', () => {
 });
 test('bot command declarations are unique and config never echoes invalid secrets', () => {
   const names = commands.map((c) => c.name);
-  expect(names).toHaveLength(34);
-  expect(new Set(names).size).toBe(34);
+  expect(names).toHaveLength(35);
+  expect(new Set(names).size).toBe(35);
   expect(names).toContain('invitations');
+  expect(names).toContain('archiver');
   expect(names).toContain('defi-maintenant');
   expect(names).toContain('defis');
   expect(names).not.toContain('ajouter-argent');

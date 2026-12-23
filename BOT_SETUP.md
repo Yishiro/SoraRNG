@@ -12,6 +12,15 @@ Le bot est un processus distinct du site. Il utilise le même catalogue et les p
 
 Les résultats et révélations de tous les jeux (`double`, `roulette`, `guess`, `coinflip`, `duel-des`) sont visibles dans le salon, y compris les essais et abandons de Guess Number. Les défis modifient leur message public ; leur accusé de réception peut rester privé. `/collection` est également public. Les réponses de banque, bonus, solde et les confirmations de dons restent éphémères. Les mentions sont désactivées. Les comptes suspendus ne peuvent pas lire leur profil via le bot. Un compte absent reçoit un lien de connexion au site ; aucun profil n’est créé par le bot.
 
+## Archivage de salons
+
+`/archiver salon:#salon destinataire:@membre [salon2 … salon5]` envoie en message privé au destinataire une page HTML par salon, avec tout l’historique lisible (auteurs, dates, réponses, intégrations, liens des pièces jointes). Le salon n’est ni modifié ni supprimé, et le bot ne conserve aucune copie.
+
+- Réservée aux administrateurs SoraRNG (`ADMIN_DISCORD_IDS`), uniquement pour des salons dont ils peuvent lire l’historique. Le bot doit avoir Voir le salon et Lire l’historique ; « Message Content Intent » est indispensable.
+- 20 000 messages au plus par salon, les plus récents ; une copie partielle est signalée. Les gros salons sont découpés en plusieurs fichiers.
+- Les fils d’un salon ne sont pas inclus : les choisir comme salon séparé. Les pièces jointes restent des liens Discord, qui expirent.
+- Le destinataire doit accepter les messages privés du bot. Le compte rendu, privé, indique le résultat salon par salon.
+
 ## Configuration locale
 
 Variables du fichier privé `.env` (ignoré par Git et Docker) : `DISCORD_BOT_TOKEN`, `DISCORD_APPLICATION_ID`, `DISCORD_SITE_URL` et `DATABASE_URL`. `DISCORD_GUILD_ID` est facultatif pour enregistrer les commandes dans un serveur de test ; sans cette variable, elles sont globales. Les secrets OAuth du site sont distincts du token du bot.

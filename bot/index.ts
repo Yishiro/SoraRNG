@@ -21,6 +21,7 @@ import { handleCollector } from './collector';
 import { handleProgression } from './progression';
 import { VoiceLocks } from './voice-lock';
 import { InviteRewards } from './invites';
+import { ChannelArchiver } from './archive';
 import { CollectorStore } from './collector-store';
 import { AuctionService } from '../src/server/auctions';
 import { FinanceService } from '../src/server/finance';
@@ -95,6 +96,7 @@ async function main() {
   const challenges = new ChatChallenges(db, client, finance, messageContent);
   const voiceLocks = new VoiceLocks(db, client);
   const invites = new InviteRewards(db, client);
+  const archiver = new ChannelArchiver(messageContent);
   client.on(Events.InviteCreate, (invite) => invites.onInviteCreate(invite));
   client.on(Events.InviteDelete, (invite) => invites.onInviteDelete(invite));
   client.on(Events.GuildCreate, (guild) => void invites.snapshot(guild));
@@ -253,6 +255,7 @@ async function main() {
       }
       if (await voiceLocks.handle(interaction)) return;
       if (await invites.handle(interaction)) return;
+      if (await archiver.handle(interaction)) return;
       if (await handleProgression(interaction, progressionDeps, config.site))
         return;
       if (await handleEconomy(interaction, finance)) return;

@@ -1,5 +1,6 @@
 import { voiceLockCommand } from './voice-lock';
 import { invitesCommand } from './invites';
+import { archiveCommand } from './archive';
 import {
   SlashCommandBuilder,
   PermissionFlagsBits,
@@ -308,6 +309,7 @@ export const commands = [
   ...collectorCommands,
   voiceLockCommand,
   invitesCommand,
+  archiveCommand,
   ...progression,
   balance,
   bank,
